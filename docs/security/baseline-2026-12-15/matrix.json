@@ -1,0 +1,906 @@
+{
+  "commit": "a160d1eac9d14b6f80dcfac94c6a48b5316ba8db",
+  "generated": "2026-12-15T16:41:16Z",
+  "components": [
+    "op-geth (Quant delta)"
+  ],
+  "rows": [
+    {
+      "class_id": "MCL28",
+      "class_name": "Signed message binding",
+      "tier": "on-chain",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL29",
+      "class_name": "Raw signing keys",
+      "tier": "on-chain",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL30",
+      "class_name": "Key separation",
+      "tier": "on-chain",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL31",
+      "class_name": "Signing authority",
+      "tier": "on-chain",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL46",
+      "class_name": "Precision and rounding",
+      "tier": "on-chain",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL49",
+      "class_name": "Transaction policy enforcement",
+      "tier": "on-chain",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL01",
+      "class_name": "Object ownership (IDOR/BOLA)",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL02",
+      "class_name": "Function permissions",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL03",
+      "class_name": "Field permissions",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL04",
+      "class_name": "Surface inventory drift",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL05",
+      "class_name": "Upstream response trust",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL07",
+      "class_name": "Fail-open error handling",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL08",
+      "class_name": "Token validation (JWT)",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL09",
+      "class_name": "API credential lifecycle",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL10",
+      "class_name": "Delegated service authority",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL11",
+      "class_name": "Role scope",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL12",
+      "class_name": "Session state and lifetime",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL13",
+      "class_name": "Alternate authentication paths",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL14",
+      "class_name": "Credential guessing controls",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL15",
+      "class_name": "Query operator injection",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL17",
+      "class_name": "Regular expression complexity",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL18",
+      "class_name": "Command and argument injection",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL19",
+      "class_name": "Template and expression injection",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL20",
+      "class_name": "Ambiguous input parsing",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL22",
+      "class_name": "Server-side request forgery (SSRF)",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL23",
+      "class_name": "Egress guard consistency",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL24",
+      "class_name": "Callback authenticity",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL25",
+      "class_name": "Outbound credential scope",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL26",
+      "class_name": "Transport trust",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL32",
+      "class_name": "Rotation and recovery",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL37",
+      "class_name": "Sensitive telemetry",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL38",
+      "class_name": "Public information exposure",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL40",
+      "class_name": "Personal data boundaries",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL41",
+      "class_name": "Value and intent binding",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL42",
+      "class_name": "Replay and idempotency",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL43",
+      "class_name": "Concurrent state changes (TOCTOU)",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL44",
+      "class_name": "Compliance enforcement",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL45",
+      "class_name": "Workflow state integrity",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL65",
+      "class_name": "Audit record integrity",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL66",
+      "class_name": "Rate limits",
+      "tier": "backend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL16",
+      "class_name": "Prototype pollution",
+      "tier": "frontend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in frontend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL21",
+      "class_name": "Stored content injection",
+      "tier": "frontend",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in frontend. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL27",
+      "class_name": "Cryptographic context and randomness",
+      "tier": "node/protocol",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL47",
+      "class_name": "Contract and RPC identity",
+      "tier": "node/protocol",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL48",
+      "class_name": "Finality and reorganisations",
+      "tier": "node/protocol",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL50",
+      "class_name": "Transaction submission",
+      "tier": "node/protocol",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL67",
+      "class_name": "Resource bounds",
+      "tier": "node/protocol",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL68",
+      "class_name": "Worker recovery",
+      "tier": "node/protocol",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL69",
+      "class_name": "Economic resource limits",
+      "tier": "node/protocol",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL06",
+      "class_name": "HTTP boundary settings",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL33",
+      "class_name": "Secrets in durable artefacts",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL34",
+      "class_name": "Runtime secret exposure",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL35",
+      "class_name": "Configuration authority",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL36",
+      "class_name": "Unsafe feature defaults",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL39",
+      "class_name": "Storage lifecycle",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL51",
+      "class_name": "Vulnerable dependencies",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL52",
+      "class_name": "Package resolution integrity",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL53",
+      "class_name": "Mutable build inputs",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL54",
+      "class_name": "Cloud IAM scope",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL55",
+      "class_name": "Network access policy",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL56",
+      "class_name": "Instance metadata protection",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL57",
+      "class_name": "Configuration drift",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL58",
+      "class_name": "Privileged pipeline triggers",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL59",
+      "class_name": "Workflow expression injection",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL60",
+      "class_name": "Independent release gates",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL61",
+      "class_name": "Release provenance",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL62",
+      "class_name": "CI credential trust",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL63",
+      "class_name": "Container isolation",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    },
+    {
+      "class_id": "MCL64",
+      "class_name": "Host file handling",
+      "tier": "infra/CI",
+      "cells": {
+        "op-geth (Quant delta)": {
+          "state": "n-a",
+          "tool_or_reader": null,
+          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
+          "finding_ids": []
+        }
+      }
+    }
+  ]
+}
