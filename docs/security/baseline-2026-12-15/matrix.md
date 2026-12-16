@@ -1,6 +1,8 @@
-# Attack-surface matrix · op-geth · commit 9413ba84dc3c · regenerated from matrix.json (round 2)
+# Attack-surface matrix · op-geth (open High and Critical findings removed)
 
-!C/!H/!M/!L/!I open finding (severity letter) · ? gap · M model read · T tool · - not applicable. Coverage per cell (tool / model / both / none), the evidence and the reader are in matrix.json.
+> High-severity findings for this repo are held in a restricted location; ask the security lead (Luke Riley) for access.
+
+!C/!H/!M/!L/!I open finding (severity letter) · ? gap · M model read · T tool · - not applicable. Detail in matrix.json.
 
 Tier | Class | Consensus and headers | Upstream base and consumer pins
 ---|---|---|---
@@ -73,5 +75,3 @@ infra/CI | MCL61 Release provenance | - | -
 infra/CI | MCL62 CI credential trust | - | -
 infra/CI | MCL63 Container isolation | - | -
 infra/CI | MCL64 Host file handling | - | -
-
-Coverage: cells resolved 138 / total 138; remaining '?' 0; tool-covered 0; model-covered 1; both 0; open-finding cells 4
