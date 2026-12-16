@@ -1,906 +1,1469 @@
 {
-  "commit": "a160d1eac9d14b6f80dcfac94c6a48b5316ba8db",
-  "generated": "2026-12-15T16:41:16Z",
-  "components": [
-    "op-geth (Quant delta)"
-  ],
-  "rows": [
-    {
-      "class_id": "MCL28",
-      "class_name": "Signed message binding",
-      "tier": "on-chain",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL29",
-      "class_name": "Raw signing keys",
-      "tier": "on-chain",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL30",
-      "class_name": "Key separation",
-      "tier": "on-chain",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL31",
-      "class_name": "Signing authority",
-      "tier": "on-chain",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL46",
-      "class_name": "Precision and rounding",
-      "tier": "on-chain",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL49",
-      "class_name": "Transaction policy enforcement",
-      "tier": "on-chain",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in on-chain. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL01",
-      "class_name": "Object ownership (IDOR/BOLA)",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL02",
-      "class_name": "Function permissions",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL03",
-      "class_name": "Field permissions",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL04",
-      "class_name": "Surface inventory drift",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL05",
-      "class_name": "Upstream response trust",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL07",
-      "class_name": "Fail-open error handling",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL08",
-      "class_name": "Token validation (JWT)",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL09",
-      "class_name": "API credential lifecycle",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL10",
-      "class_name": "Delegated service authority",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL11",
-      "class_name": "Role scope",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL12",
-      "class_name": "Session state and lifetime",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL13",
-      "class_name": "Alternate authentication paths",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL14",
-      "class_name": "Credential guessing controls",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL15",
-      "class_name": "Query operator injection",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL17",
-      "class_name": "Regular expression complexity",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL18",
-      "class_name": "Command and argument injection",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL19",
-      "class_name": "Template and expression injection",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL20",
-      "class_name": "Ambiguous input parsing",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL22",
-      "class_name": "Server-side request forgery (SSRF)",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL23",
-      "class_name": "Egress guard consistency",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL24",
-      "class_name": "Callback authenticity",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL25",
-      "class_name": "Outbound credential scope",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL26",
-      "class_name": "Transport trust",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL32",
-      "class_name": "Rotation and recovery",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL37",
-      "class_name": "Sensitive telemetry",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL38",
-      "class_name": "Public information exposure",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL40",
-      "class_name": "Personal data boundaries",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL41",
-      "class_name": "Value and intent binding",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL42",
-      "class_name": "Replay and idempotency",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL43",
-      "class_name": "Concurrent state changes (TOCTOU)",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL44",
-      "class_name": "Compliance enforcement",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL45",
-      "class_name": "Workflow state integrity",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL65",
-      "class_name": "Audit record integrity",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL66",
-      "class_name": "Rate limits",
-      "tier": "backend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in backend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL16",
-      "class_name": "Prototype pollution",
-      "tier": "frontend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in frontend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL21",
-      "class_name": "Stored content injection",
-      "tier": "frontend",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in frontend. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL27",
-      "class_name": "Cryptographic context and randomness",
-      "tier": "node/protocol",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL47",
-      "class_name": "Contract and RPC identity",
-      "tier": "node/protocol",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL48",
-      "class_name": "Finality and reorganisations",
-      "tier": "node/protocol",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL50",
-      "class_name": "Transaction submission",
-      "tier": "node/protocol",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL67",
-      "class_name": "Resource bounds",
-      "tier": "node/protocol",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL68",
-      "class_name": "Worker recovery",
-      "tier": "node/protocol",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL69",
-      "class_name": "Economic resource limits",
-      "tier": "node/protocol",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in node/protocol. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL06",
-      "class_name": "HTTP boundary settings",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL33",
-      "class_name": "Secrets in durable artefacts",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL34",
-      "class_name": "Runtime secret exposure",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL35",
-      "class_name": "Configuration authority",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL36",
-      "class_name": "Unsafe feature defaults",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL39",
-      "class_name": "Storage lifecycle",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL51",
-      "class_name": "Vulnerable dependencies",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL52",
-      "class_name": "Package resolution integrity",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL53",
-      "class_name": "Mutable build inputs",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL54",
-      "class_name": "Cloud IAM scope",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL55",
-      "class_name": "Network access policy",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL56",
-      "class_name": "Instance metadata protection",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL57",
-      "class_name": "Configuration drift",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL58",
-      "class_name": "Privileged pipeline triggers",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL59",
-      "class_name": "Workflow expression injection",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL60",
-      "class_name": "Independent release gates",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL61",
-      "class_name": "Release provenance",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL62",
-      "class_name": "CI credential trust",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL63",
-      "class_name": "Container isolation",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
-    },
-    {
-      "class_id": "MCL64",
-      "class_name": "Host file handling",
-      "tier": "infra/CI",
-      "cells": {
-        "op-geth (Quant delta)": {
-          "state": "n-a",
-          "tool_or_reader": null,
-          "evidence": "No Quant changes in infra/CI. HEAD equals the merge base.",
-          "finding_ids": []
-        }
-      }
+ "commit": "9413ba84dc3c5c1a0d3a63ad54e5732fab4a4df3",
+ "generated": "2026-12-15T19:44:40Z",
+ "components": [
+  "Consensus and headers",
+  "Upstream base and consumer pins"
+ ],
+ "rows": [
+  {
+   "class_id": "MCL28",
+   "class_name": "Signed message binding",
+   "tier": "on-chain",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
     }
-  ]
+   }
+  },
+  {
+   "class_id": "MCL29",
+   "class_name": "Raw signing keys",
+   "tier": "on-chain",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL30",
+   "class_name": "Key separation",
+   "tier": "on-chain",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL31",
+   "class_name": "Signing authority",
+   "tier": "on-chain",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL46",
+   "class_name": "Precision and rounding",
+   "tier": "on-chain",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL49",
+   "class_name": "Transaction policy enforcement",
+   "tier": "on-chain",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL01",
+   "class_name": "Object ownership (IDOR/BOLA)",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The header and timestamp changes handle no user records or role permissions.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL02",
+   "class_name": "Function permissions",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The header and timestamp changes handle no user records or role permissions.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL03",
+   "class_name": "Field permissions",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The header and timestamp changes handle no user records or role permissions.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL04",
+   "class_name": "Surface inventory drift",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL05",
+   "class_name": "Upstream response trust",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes local block rules and header fields without changing outbound clients or transport trust.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL07",
+   "class_name": "Fail-open error handling",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The live-chain guard rejects flag changes. The review covers initial configuration under MCL57 (§8).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL08",
+   "class_name": "Token validation (JWT)",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL09",
+   "class_name": "API credential lifecycle",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL10",
+   "class_name": "Delegated service authority",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL11",
+   "class_name": "Role scope",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The header and timestamp changes handle no user records or role permissions.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL12",
+   "class_name": "Session state and lifetime",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL13",
+   "class_name": "Alternate authentication paths",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL14",
+   "class_name": "Credential guessing controls",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL15",
+   "class_name": "Query operator injection",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Go header and timestamp changes add no query, script, command or rendering interface.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL17",
+   "class_name": "Regular expression complexity",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Go header and timestamp changes add no query, script, command or rendering interface.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL18",
+   "class_name": "Command and argument injection",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Go header and timestamp changes add no query, script, command or rendering interface.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL19",
+   "class_name": "Template and expression injection",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Go header and timestamp changes add no query, script, command or rendering interface.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL20",
+   "class_name": "Ambiguous input parsing",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The new fields use the existing optional RLP tail. The review identifies no affected L1 with missing earlier fields (§5).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL22",
+   "class_name": "Server-side request forgery (SSRF)",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes local block rules and header fields without changing outbound clients or transport trust.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL23",
+   "class_name": "Egress guard consistency",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes local block rules and header fields without changing outbound clients or transport trust.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL24",
+   "class_name": "Callback authenticity",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL25",
+   "class_name": "Outbound credential scope",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes local block rules and header fields without changing outbound clients or transport trust.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL26",
+   "class_name": "Transport trust",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes local block rules and header fields without changing outbound clients or transport trust.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL32",
+   "class_name": "Rotation and recovery",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL37",
+   "class_name": "Sensitive telemetry",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The log correction reports block and parent times without adding private data or a public endpoint (§§4, 11).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL38",
+   "class_name": "Public information exposure",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The log correction reports block and parent times without adding private data or a public endpoint (§§4, 11).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL40",
+   "class_name": "Personal data boundaries",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The header and timestamp changes handle no user records or role permissions.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL41",
+   "class_name": "Value and intent binding",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL42",
+   "class_name": "Replay and idempotency",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL43",
+   "class_name": "Concurrent state changes (TOCTOU)",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL44",
+   "class_name": "Compliance enforcement",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL45",
+   "class_name": "Workflow state integrity",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL65",
+   "class_name": "Audit record integrity",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The timestamp log correction changes no audit record controls (§11).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL66",
+   "class_name": "Rate limits",
+   "tier": "backend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The changes introduce no resource policy or worker recovery mechanism. Contract timing is covered under MCL48 (§§7, 16).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL16",
+   "class_name": "Prototype pollution",
+   "tier": "frontend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Go header and timestamp changes add no query, script, command or rendering interface.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL21",
+   "class_name": "Stored content injection",
+   "tier": "frontend",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Go header and timestamp changes add no query, script, command or rendering interface.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL27",
+   "class_name": "Cryptographic context and randomness",
+   "tier": "node/protocol",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL47",
+   "class_name": "Contract and RPC identity",
+   "tier": "node/protocol",
+   "cells": {
+    "Consensus and headers": {
+     "state": "M",
+     "tool_or_reader": "fable-r2-review",
+     "evidence": "Review §§1–4 and Campaign record, stage 2. The Quant diff leaves contract and RPC identity unchanged and adds no RPC method or endpoint.",
+     "finding_ids": [],
+     "coverage": "model"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL48",
+   "class_name": "Finality and reorganisations",
+   "tier": "node/protocol",
+   "cells": {
+    "Consensus and headers": {
+     "state": "!L",
+     "tool_or_reader": "fable-r2-review",
+     "evidence": "Review §§7–8, 13 and 16. The builder, validator and Engine API use ValidChildTimestamp. Different flag values can split validity decisions, and equal timestamps can leave contracts with zero elapsed time.",
+     "finding_ids": [
+      "OG-R2-03",
+      "OG-R2-04"
+     ],
+     "coverage": "model"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL50",
+   "class_name": "Transaction submission",
+   "tier": "node/protocol",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes header validity and encoding without changing transaction submission, settlement or authorisation.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL67",
+   "class_name": "Resource bounds",
+   "tier": "node/protocol",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The changes introduce no resource policy or worker recovery mechanism. Contract timing is covered under MCL48 (§§7, 16).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL68",
+   "class_name": "Worker recovery",
+   "tier": "node/protocol",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The changes introduce no resource policy or worker recovery mechanism. Contract timing is covered under MCL48 (§§7, 16).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL69",
+   "class_name": "Economic resource limits",
+   "tier": "node/protocol",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The changes introduce no resource policy or worker recovery mechanism. Contract timing is covered under MCL48 (§§7, 16).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL06",
+   "class_name": "HTTP boundary settings",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves authentication and the RPC surface unchanged (§4).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL33",
+   "class_name": "Secrets in durable artefacts",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL34",
+   "class_name": "Runtime secret exposure",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff leaves secrets, signing and cryptographic operations unchanged (§6).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The module references select revisions and carry no key or credential material.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL35",
+   "class_name": "Configuration authority",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The review assigns the choice of timestamp rule at genesis to MCL57 (§§7–8).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL36",
+   "class_name": "Unsafe feature defaults",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The review assigns the choice of timestamp rule at genesis to MCL57 (§§7–8).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL39",
+   "class_name": "Storage lifecycle",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff changes no storage retention or backup policy.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The commit comparison and consumer module pins define no runtime behaviour.",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL51",
+   "class_name": "Vulnerable dependencies",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "Dependency versions and revision selection belong to the upstream base and consumer pins.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "!M",
+     "tool_or_reader": "fable-r2-review",
+     "evidence": "Review §§9, 12–14. The merge base 6005dd53e1b5 was 1,036 commits behind upstream. The review did not establish which fixes apply to deployed nodes.",
+     "finding_ids": [
+      "OG-R2-01"
+     ],
+     "coverage": "model"
+    }
+   }
+  },
+  {
+   "class_id": "MCL52",
+   "class_name": "Package resolution integrity",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "Dependency versions and revision selection belong to the upstream base and consumer pins.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "Both consumers specify exact replacement revisions. The review covers revision selection under MCL53 (§§10, 19).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL53",
+   "class_name": "Mutable build inputs",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "Dependency versions and revision selection belong to the upstream base and consumer pins.",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "!M",
+     "tool_or_reader": "fable-r2-review",
+     "evidence": "Stage 1 correction and review §§10, 12–13, 19. Both consumers pin exact commits on the stale base. Round 1 reviewed the default branch instead of the revisions in fusion-optimism/go.mod:329 and tch-fusion-optimism/go.mod:334. The Medium rating comes from OG-R2-01. OG-R2-02 is Process.",
+     "finding_ids": [
+      "OG-R2-01",
+      "OG-R2-02"
+     ],
+     "coverage": "model"
+    }
+   }
+  },
+  {
+   "class_id": "MCL54",
+   "class_name": "Cloud IAM scope",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff contains no deployment or host configuration (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The consumer pins contain no deployment or node settings (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL55",
+   "class_name": "Network access policy",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff contains no deployment or host configuration (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The consumer pins contain no deployment or node settings (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL56",
+   "class_name": "Instance metadata protection",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff contains no deployment or host configuration (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The consumer pins contain no deployment or node settings (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL57",
+   "class_name": "Configuration drift",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "!L",
+     "tool_or_reader": "fable-r2-review",
+     "evidence": "Review §§7–8, 12–13. The guard in core/genesis.go rejects changes after genesis. A fresh node can start with a different allowEqualTimestamps value from its peers.",
+     "finding_ids": [
+      "OG-R2-03"
+     ],
+     "coverage": "model"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The consumer pins contain no deployment or node settings (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL58",
+   "class_name": "Privileged pipeline triggers",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Quant changes contain no CI workflow or release pipeline (§§1, 19).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The comparison covers source revisions only. Branch protection and review settings were unavailable offline (§19).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL59",
+   "class_name": "Workflow expression injection",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Quant changes contain no CI workflow or release pipeline (§§1, 19).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The comparison covers source revisions only. Branch protection and review settings were unavailable offline (§19).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL60",
+   "class_name": "Independent release gates",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Quant changes contain no CI workflow or release pipeline (§§1, 19).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The comparison covers source revisions only. Branch protection and review settings were unavailable offline (§19).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL61",
+   "class_name": "Release provenance",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Quant changes contain no CI workflow or release pipeline (§§1, 19).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The comparison covers source revisions only. Branch protection and review settings were unavailable offline (§19).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL62",
+   "class_name": "CI credential trust",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The Quant changes contain no CI workflow or release pipeline (§§1, 19).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The comparison covers source revisions only. Branch protection and review settings were unavailable offline (§19).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL63",
+   "class_name": "Container isolation",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff contains no deployment or host configuration (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The consumer pins contain no deployment or node settings (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  },
+  {
+   "class_id": "MCL64",
+   "class_name": "Host file handling",
+   "tier": "infra/CI",
+   "cells": {
+    "Consensus and headers": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The diff contains no deployment or host configuration (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    },
+    "Upstream base and consumer pins": {
+     "state": "-",
+     "tool_or_reader": "scope",
+     "evidence": "The consumer pins contain no deployment or node settings (§10).",
+     "finding_ids": [],
+     "coverage": "none"
+    }
+   }
+  }
+ ]
 }

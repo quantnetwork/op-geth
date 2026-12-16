@@ -1,1 +1,74 @@
-[]
+[
+ {
+  "id": "OG-R2-01",
+  "attack_class": "MCL51",
+  "tier": "infra/CI",
+  "severity": "medium",
+  "file": "fusion-optimism/go.mod",
+  "line": 329,
+  "tool": "fable-r2-review",
+  "status": "open",
+  "proof_tier": "s2",
+  "chain_ids": [
+   "CH-01"
+  ],
+  "evidence": "Fusion and TCH pin a fork based on the June 2025 go-ethereum v1.15.11 line. The designated revision was 1,036 commits behind upstream and lacked subsequent security fixes. Rebase onto the current upstream release, reapply the five fork commits and schedule a monthly rebase with a check for upstream lag.",
+  "first_seen_datetime": "2026-12-15T19:00:00Z",
+  "last_verified_datetime": "2026-12-15T19:44:40Z",
+  "class": "Vulnerable dependencies",
+  "severity_review": "Medium"
+ },
+ {
+  "id": "OG-R2-03",
+  "attack_class": "MCL57",
+  "tier": "infra/CI",
+  "severity": "low",
+  "file": "params/config.go",
+  "line": null,
+  "tool": "fable-r2-review",
+  "status": "open",
+  "proof_tier": "s2",
+  "chain_ids": [
+   "CH-02"
+  ],
+  "evidence": "The genesis hash and fork schedule omit the allowEqualTimestamps flag in OptimismConfig. A new node can start with a different value from its peers and disagree on block validity. Include the flag in the node status handshake or in the rollup configuration hash check in op-node.",
+  "first_seen_datetime": "2026-12-15T19:00:00Z",
+  "last_verified_datetime": "2026-12-15T19:44:40Z",
+  "class": "Configuration drift",
+  "severity_review": "Low"
+ },
+ {
+  "id": "OG-R2-04",
+  "attack_class": "MCL48",
+  "tier": "node/protocol",
+  "severity": "low",
+  "file": "consensus/beacon/consensus.go",
+  "line": null,
+  "tool": "fable-r2-review",
+  "status": "open",
+  "proof_tier": "s2",
+  "chain_ids": [],
+  "evidence": "With allowEqualTimestamps enabled, consecutive blocks can share the same block.timestamp. Contracts that assume time advances on every block can observe zero elapsed time. Document this behaviour for Fusion contract authors so they can handle that case.",
+  "first_seen_datetime": "2026-12-15T19:00:00Z",
+  "last_verified_datetime": "2026-12-15T19:44:40Z",
+  "class": "Finality and reorganisations",
+  "severity_review": "Low"
+ },
+ {
+  "id": "OG-R2-02",
+  "attack_class": "MCL53",
+  "tier": "infra/CI",
+  "severity": "info",
+  "file": "fusion-optimism/go.mod",
+  "line": 329,
+  "tool": "fable-r2-review",
+  "status": "open",
+  "proof_tier": "s2",
+  "chain_ids": [],
+  "evidence": "Round 1 pinned the optimism branch at a160d1eac9d1 and reported an empty diff. Fusion and TCH build different revisions, as recorded in fusion-optimism/go.mod:329 and tch-fusion-optimism/go.mod:334. Pin each baseline to the commit in the consumer’s go.mod.",
+  "first_seen_datetime": "2026-12-15T19:00:00Z",
+  "last_verified_datetime": "2026-12-15T19:44:40Z",
+  "class": "Mutable build inputs",
+  "severity_review": "Process"
+ }
+]
