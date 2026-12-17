@@ -18,19 +18,27 @@ package pathdb
 
 import (
 	"math"
+	"math/big"
 	"testing"
 	"time"
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/rawdb"
+	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/ethdb"
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/ethereum/go-ethereum/trie/trienode"
 )
 
+func writeOldHead(db ethdb.Database, number uint64) {
+	header := &types.Header{Number: new(big.Int).SetUint64(number), Time: uint64(time.Now().Add(-7 * time.Hour).Unix())}
+	rawdb.WriteHeader(db, header)
+	rawdb.WriteHeadBlockHash(db, header.Hash())
+}
+
 // TestPruneFiniteHistoryWindow exercises both background pruners through the
-// disk layer. Each history touches distinct keys so its blocks expire together.
+// disk layer after a restart with an old but advancing head.
 func TestPruneFiniteHistoryWindow(t *testing.T) {
 	const first = indexPruningThreshold - 1
 	env := newTester(t, &testerConfig{stateHistory: 2, enableIndex: true})
@@ -52,6 +60,7 @@ func TestPruneFiniteHistoryWindow(t *testing.T) {
 		storeIndexMetadata(db.diskdb, indexer.typ, first-1)
 	}
 	rawdb.WritePersistentStateID(db.diskdb, first+1)
+	var parent layer = dl
 	write := func(id uint64) []stateIdent {
 		t.Helper()
 		addr := common.Address{byte(id)}
@@ -61,7 +70,8 @@ func TestPruneFiniteHistoryWindow(t *testing.T) {
 			map[common.Address]map[common.Hash][]byte{addr: {slot: nil}}, false)
 		nodes := NewNodeSetWithOrigin(map[common.Hash]map[string]*trienode.Node{owner: {"": trienode.NewDeleted()}},
 			map[common.Hash]map[string][]byte{owner: {"": {1}}})
-		diff := newDiffLayer(dl, owner, id, id, nodes, states)
+		diff := newDiffLayer(parent, owner, id, id, nodes, states)
+		parent = diff
 		for _, typ := range []historyType{typeStateHistory, typeTrienodeHistory} {
 			if _, err := dl.writeHistory(typ, diff); err != nil {
 				t.Fatal(err)
@@ -70,13 +80,39 @@ func TestPruneFiniteHistoryWindow(t *testing.T) {
 		return []stateIdent{newAccountIdent(owner), newStorageIdent(owner, slot), newTrienodeIdent(owner, "")}
 	}
 	expired := write(first)
+	root := parent.rootHash()
+	rawdb.WriteStateID(db.diskdb, root, first)
 	retained := write(first + 1)
 	for _, key := range expired {
 		if len(readStateIndex(key, db.diskdb)) == 0 || len(readStateIndexBlock(key, db.diskdb, 0)) == 0 {
 			t.Fatalf("Missing initial %v index", key.typ)
 		}
 	}
+	// Restart with both indexes caught up. Keep advancing the head at wall
+	// clock speed, too far behind for the archive sync heuristic to fire.
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	writeOldHead(db.diskdb, first+1)
+	db.config.NoHistoryIndexDelay = false
+	db = New(db.diskdb, db.config, false)
+	env.db = db
+	dl = db.tree.bottom()
+	// Allow one 15-second initializer heartbeat if its first check raced startup.
+	for n := range uint64(20) {
+		time.Sleep(time.Second)
+		writeOldHead(db.diskdb, first+2+n)
+		if db.stateIndexer.inited() && db.trienodeIndexer.inited() {
+			break
+		}
+	}
 	write(first + 2)
+	if _, err := db.HistoricReader(root); err != nil {
+		t.Errorf("Retained state: %v", err)
+	}
+	if _, err := db.HistoricNodeReader(root); err != nil {
+		t.Errorf("Retained trie: %v", err)
+	}
 	deadline := time.Now().Add(5 * time.Second)
 	for _, key := range expired {
 		for len(readStateIndex(key, db.diskdb)) != 0 || len(readStateIndexBlock(key, db.diskdb, 0)) != 0 {
@@ -94,6 +130,27 @@ func TestPruneFiniteHistoryWindow(t *testing.T) {
 		}
 		if got, err := reader.readGreaterThan(first); err != nil || got != first+1 {
 			t.Errorf("Oldest retained %v index: got %d, %v, want %d", key.typ, got, err, first+1)
+		}
+	}
+}
+
+func TestUnboundedHistoryWaitsForSync(t *testing.T) {
+	env := newTester(t, &testerConfig{})
+	defer env.release()
+	db := env.db
+	writeOldHead(db.diskdb, 1)
+	for _, typ := range []historyType{typeStateHistory, typeTrienodeHistory} {
+		storeIndexMetadata(db.diskdb, typ, db.tree.bottom().stateID())
+	}
+	db.config.NoHistoryIndexDelay = false
+	db.config.EnableStateIndexing = true
+	db.setHistoryIndexer()
+	time.Sleep(time.Second)
+	writeOldHead(db.diskdb, 2)
+	// A synced initializer might still be waiting for its next heartbeat.
+	for _, indexer := range []*historyIndexer{db.stateIndexer, db.trienodeIndexer} {
+		if indexer.inited() || !indexer.initer.state.is(stateSyncing) {
+			t.Errorf("Unbounded %v index did not wait for sync", indexer.typ)
 		}
 	}
 }
