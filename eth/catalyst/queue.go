@@ -22,6 +22,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/beacon/engine"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/miner"
 )
@@ -66,11 +67,24 @@ func (q *payloadQueue) put(id engine.PayloadID, payload *miner.Payload) {
 	q.lock.Lock()
 	defer q.lock.Unlock()
 
+	// Older payloads remain resolvable, but only the newest can retain state.
+	if prev := q.payloads[0]; prev != nil {
+		prev.payload.DiscardState()
+	}
 	copy(q.payloads[1:], q.payloads)
 	q.payloads[0] = &payloadQueueItem{
 		id:      id,
 		payload: payload,
 	}
+}
+
+func (q *payloadQueue) takeBuiltState(hash common.Hash) *core.BuiltState {
+	q.lock.RLock()
+	defer q.lock.RUnlock()
+	if latest := q.payloads[0]; latest != nil {
+		return latest.payload.TakeBuiltState(hash)
+	}
+	return nil
 }
 
 // get retrieves a previously stored payload item or nil if it does not exist.

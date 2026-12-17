@@ -29,6 +29,7 @@ import (
 	"github.com/ethereum/go-ethereum/beacon/engine"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/stateless"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/log"
@@ -114,6 +115,11 @@ type Payload struct {
 	lock          sync.Mutex
 	cond          *sync.Cond
 
+	// A nil timer also prevents late builder updates from repopulating an
+	// expired, consumed or superseded payload.
+	expiry *time.Timer
+	built  *newPayloadResult
+
 	err       error
 	stopOnce  sync.Once
 	interrupt *atomic.Int32 // interrupt signal shared with worker
@@ -143,6 +149,39 @@ func newPayload(lifeCtx context.Context, empty *types.Block, emptyRequests [][]b
 }
 
 var errInterruptedUpdate = errors.New("interrupted payload update")
+
+func (payload *Payload) retainStateFor(ttl time.Duration) {
+	payload.lock.Lock()
+	defer payload.lock.Unlock()
+	payload.expiry = time.AfterFunc(ttl, payload.DiscardState)
+}
+
+// DiscardState releases the execution result without affecting getPayload.
+func (payload *Payload) DiscardState() {
+	payload.lock.Lock()
+	defer payload.lock.Unlock()
+	payload.discardState()
+}
+
+func (payload *Payload) discardState() {
+	if payload.expiry != nil {
+		payload.expiry.Stop()
+		payload.expiry = nil
+		payload.built = nil
+	}
+}
+
+// TakeBuiltState transfers ownership of the winning execution at most once.
+func (payload *Payload) TakeBuiltState(hash common.Hash) *core.BuiltState {
+	payload.lock.Lock()
+	defer payload.lock.Unlock()
+	r := payload.built
+	if r == nil || r.block.Hash() != hash {
+		return nil
+	}
+	payload.discardState()
+	return &core.BuiltState{Hash: hash, State: r.stateDB, Receipts: r.receipts, Requests: r.requests}
+}
 
 // update updates the full-block with latest built version.
 func (payload *Payload) update(r *newPayloadResult, elapsed time.Duration) {
@@ -176,6 +215,9 @@ func (payload *Payload) update(r *newPayloadResult, elapsed time.Duration) {
 		payload.sidecars = r.sidecars
 		payload.requests = r.requests
 		payload.fullWitness = r.witness
+		if payload.expiry != nil {
+			payload.built = r
+		}
 
 		feesInEther := new(big.Float).Quo(new(big.Float).SetInt(r.fees), big.NewFloat(params.Ether))
 		log.Info("Updated payload",
@@ -332,6 +374,10 @@ func (miner *Miner) buildPayload(args *BuildPayloadArgs, witness bool) (*Payload
 		payload.fullFees = empty.fees
 		payload.fullWitness = empty.witness
 		payload.requests = empty.requests
+		if miner.config.ReuseBuiltState && !witness {
+			payload.built = empty
+			payload.retainStateFor(30 * time.Second)
+		}
 		payload.cond.Broadcast() // unblocks Resolve
 		return payload, nil
 	}
@@ -360,6 +406,9 @@ func (miner *Miner) buildPayload(args *BuildPayloadArgs, witness bool) (*Payload
 	}
 
 	payload := newPayload(miner.lifeCtx, nil, nil, nil, args.Id())
+	if miner.config.ReuseBuiltState && !witness {
+		payload.retainStateFor(30 * time.Second)
+	}
 	// set shared interrupt
 	fullParams.interrupt = payload.interrupt
 	fullParams.rpcCtx = payload.rpcCtx

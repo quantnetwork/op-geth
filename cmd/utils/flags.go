@@ -637,6 +637,11 @@ var (
 		Usage:    "Block extra data set by the miner (default = client version)",
 		Category: flags.MinerCategory,
 	}
+	MinerReuseBuiltStateFlag = &cli.BoolFlag{
+		Name:     "miner.reuse-built-state",
+		Usage:    "Reuse validated local payload state on import, skipping independent execution (sequencer only)",
+		Category: flags.MinerCategory,
+	}
 	MinerRecommitIntervalFlag = &cli.DurationFlag{
 		Name:     "miner.recommit",
 		Usage:    "Time interval to recreate the block being mined",
@@ -1886,6 +1891,9 @@ func setMiner(ctx *cli.Context, cfg *miner.Config) {
 	}
 	if ctx.IsSet(MinerGasPriceFlag.Name) {
 		cfg.GasPrice = flags.GlobalBig(ctx, MinerGasPriceFlag.Name)
+	}
+	if ctx.IsSet(MinerReuseBuiltStateFlag.Name) {
+		cfg.ReuseBuiltState = ctx.Bool(MinerReuseBuiltStateFlag.Name)
 	}
 	if ctx.IsSet(MinerRecommitIntervalFlag.Name) {
 		cfg.Recommit = ctx.Duration(MinerRecommitIntervalFlag.Name)
