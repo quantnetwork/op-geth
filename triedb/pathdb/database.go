@@ -211,18 +211,22 @@ func (db *Database) setHistoryIndexer() {
 	if !db.config.EnableStateIndexing {
 		return
 	}
+	// Finite histories need pruning even during sync. Let each index finish
+	// as soon as it catches up with the disk layer, regardless of head age.
 	if db.stateFreezer != nil {
 		if db.stateIndexer != nil {
 			db.stateIndexer.close()
 		}
-		db.stateIndexer = newHistoryIndexer(db.diskdb, db.stateFreezer, db.tree.bottom().stateID(), typeStateHistory)
+		noWait := db.config.NoHistoryIndexDelay || db.config.StateHistory > 0
+		db.stateIndexer = newHistoryIndexer(db.diskdb, db.stateFreezer, db.tree.bottom().stateID(), typeStateHistory, noWait)
 		log.Info("Enabled state history indexing")
 	}
 	if db.trienodeFreezer != nil {
 		if db.trienodeIndexer != nil {
 			db.trienodeIndexer.close()
 		}
-		db.trienodeIndexer = newHistoryIndexer(db.diskdb, db.trienodeFreezer, db.tree.bottom().stateID(), typeTrienodeHistory)
+		noWait := db.config.NoHistoryIndexDelay || db.config.TrienodeHistory > 0
+		db.trienodeIndexer = newHistoryIndexer(db.diskdb, db.trienodeFreezer, db.tree.bottom().stateID(), typeTrienodeHistory, noWait)
 		log.Info("Enabled trienode history indexing")
 	}
 }
