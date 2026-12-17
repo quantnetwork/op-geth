@@ -144,6 +144,22 @@ func TestReuseBuiltStateModified(t *testing.T) {
 	require.Equal(t, 2, processor.calls)
 }
 
+func TestReuseBuiltStateDAOBlock(t *testing.T) {
+	api, processor := startReuseNode(t, true)
+	// The fork order check rejects a later DAO block in this genesis, so set
+	// it on the shared chain config before any block is built.
+	config := api.eth.BlockChain().Config()
+	config.DAOForkSupport, config.DAOForkBlock = true, big.NewInt(1)
+	dao := buildDeposit(t, api, 1, true)
+	insertDeposit(t, api, dao)
+	require.Equal(t, 1, processor.calls)
+	chooseDeposit(t, api, dao, 1)
+	next := buildDeposit(t, api, 2, true)
+	insertDeposit(t, api, next)
+	require.Equal(t, 1, processor.calls)
+	chooseDeposit(t, api, next, 2)
+}
+
 func TestReuseBuiltStateFallback(t *testing.T) {
 	for name, damage := range map[string]func(*core.BuiltState){
 		"missing": func(b *core.BuiltState) { b.State = nil },

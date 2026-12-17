@@ -2106,6 +2106,10 @@ func (bc *BlockChain) tryBuiltState(parentRoot common.Hash, block *types.Block, 
 		built.State.OriginalRoot() != parentRoot || len(built.Receipts) != len(block.Transactions()) {
 		return nil
 	}
+	// The miner does not apply the DAO transition; replay that block.
+	if config := bc.chainConfig; config.DAOForkSupport && config.DAOForkBlock != nil && config.DAOForkBlock.Cmp(block.Number()) == 0 {
+		return nil
+	}
 	start := time.Now()
 	res := &ProcessResult{Receipts: built.Receipts, Requests: built.Requests}
 	for i, receipt := range res.Receipts {
