@@ -441,15 +441,16 @@ func (i *indexIniter) run(recover bool) {
 	var (
 		done      chan struct{}
 		interrupt *atomic.Int32
+		target    uint64 // last history assigned to the running batch
 
-		// checkDone reports whether indexing has completed for all histories.
-		checkDone = func() bool {
+		// checkDone reports whether the index has been committed through id.
+		checkDone = func(id uint64) bool {
 			metadata := loadIndexMetadata(i.disk, i.typ)
-			return metadata != nil && metadata.Last == i.last.Load()
+			return metadata != nil && metadata.Last == id
 		}
 		// canExit reports whether the initial indexing phase has completed.
 		canExit = func() bool {
-			return !i.state.is(stateSyncing) && checkDone()
+			return !i.state.is(stateSyncing) && checkDone(i.last.Load())
 		}
 		heartBeat = time.NewTimer(0)
 	)
@@ -515,6 +516,11 @@ func (i *indexIniter) run(recover bool) {
 				close(i.done)
 				return
 			}
+			// Recheck eligibility immediately if new histories arrived while
+			// indexing. A failed or incomplete batch waits for the heartbeat.
+			if target < i.last.Load() && checkDone(target) {
+				heartBeat.Reset(0)
+			}
 
 		case <-heartBeat.C:
 			heartBeat.Reset(time.Second * 15)
@@ -534,7 +540,8 @@ func (i *indexIniter) run(recover bool) {
 				continue
 			}
 			done, interrupt = make(chan struct{}), new(atomic.Int32)
-			go i.index(done, interrupt, i.last.Load())
+			target = i.last.Load()
+			go i.index(done, interrupt, target)
 
 		case <-i.closed:
 			if done != nil {

@@ -202,6 +202,76 @@ func TestHistoryIndexerShortenDuringIndexing(t *testing.T) {
 	}
 }
 
+// TestHistoryIndexerMovingTarget extends both freezers while the first index
+// batches are blocked. Catch-up must finish between writes without waiting for
+// the next 15-second heartbeat.
+func TestHistoryIndexerMovingTarget(t *testing.T) {
+	env := newTester(t, &testerConfig{stateHistory: 100})
+	defer env.release()
+	db := env.db
+	db.config.TrienodeHistory = 100
+	write := func() {
+		t.Helper()
+		env.extend(1)
+		if err := db.Commit(env.lastHash(), false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write()
+	root := env.lastHash()
+
+	// Only block the indexers, leaving the disk layer free to commit.
+	writing, release := make(chan struct{}, 2), make(chan struct{})
+	releaseWrites := sync.OnceFunc(func() { close(release) })
+	defer releaseWrites()
+	hdb := &hookedBatchDB{Database: db.diskdb, hook: func() error {
+		select {
+		case writing <- struct{}{}:
+		default:
+		}
+		<-release
+		return nil
+	}}
+	db.stateIndexer = newHistoryIndexer(hdb, db.stateFreezer, 1, typeStateHistory, true)
+	db.trienodeIndexer = newHistoryIndexer(hdb, db.trienodeFreezer, 1, typeTrienodeHistory, true)
+	for range 2 {
+		select {
+		case <-writing:
+		case <-time.After(time.Minute):
+			t.Fatal("Initial indexing did not start")
+		}
+	}
+	write()
+	releaseWrites()
+
+	ticker := time.NewTicker(250 * time.Millisecond)
+	defer ticker.Stop()
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatalf("Catch-up stalled at state %v, trie %v, target %d", loadIndexMetadata(db.diskdb, typeStateHistory), loadIndexMetadata(db.diskdb, typeTrienodeHistory), len(env.roots))
+		case <-ticker.C:
+			write()
+			if !db.stateIndexer.inited() || !db.trienodeIndexer.inited() {
+				continue
+			}
+			for _, typ := range []historyType{typeStateHistory, typeTrienodeHistory} {
+				if m := loadIndexMetadata(db.diskdb, typ); m == nil || m.Last != uint64(len(env.roots)) {
+					t.Fatalf("%v index at %v, want %d", typ, m, len(env.roots))
+				}
+			}
+			if _, err := db.HistoricReader(root); err != nil {
+				t.Error(err)
+			}
+			if _, err := db.HistoricNodeReader(root); err != nil {
+				t.Error(err)
+			}
+			return
+		}
+	}
+}
+
 var errInterrupted = errors.New("interrupted")
 
 // hookedBatchDB calls hook before each batch write. An error from the hook
