@@ -905,7 +905,8 @@ func (api *ConsensusAPI) newPayload(ctx context.Context, params engine.Executabl
 	}
 	log.Trace("Inserting block without sethead", "hash", block.Hash(), "number", block.Number())
 	start := time.Now()
-	proofs, err := api.eth.BlockChain().InsertBlockWithoutSetHead(ctx, block, witness)
+	built := api.localBlocks.takeBuiltState(block.Hash())
+	proofs, err := api.eth.BlockChain().InsertBlockWithBuiltState(ctx, block, witness, built)
 	processingTime := time.Since(start)
 	if err != nil {
 		log.Warn("NewPayload: inserting block failed", "error", err)

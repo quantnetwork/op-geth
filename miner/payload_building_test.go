@@ -165,6 +165,27 @@ func newTestWorker(t *testing.T, chainConfig *params.ChainConfig, engine consens
 	return w, backend
 }
 
+func TestBuiltStateExpiry(t *testing.T) {
+	p := newPayload(t.Context(), nil, nil, nil, engine.PayloadID{})
+	block := types.NewBlockWithHeader(&types.Header{Number: big.NewInt(1)})
+	p.retainStateFor(time.Minute)
+	p.update(&newPayloadResult{block: block, fees: big.NewInt(1)}, 0)
+	p.lock.Lock()
+	retained := p.built != nil
+	p.expiry.Reset(0)
+	p.lock.Unlock()
+	require.True(t, retained)
+	require.Eventually(t, func() bool {
+		p.lock.Lock()
+		defer p.lock.Unlock()
+		return p.expiry == nil && p.built == nil
+	}, 5*time.Second, time.Millisecond)
+	// A higher paying update may still finish after eviction.
+	p.update(&newPayloadResult{block: block, fees: big.NewInt(2)}, 0)
+	require.Nil(t, p.TakeBuiltState(block.Hash()))
+	require.Equal(t, block.Hash(), p.Resolve().ExecutionPayload.BlockHash)
+}
+
 func TestBuildPayload(t *testing.T) {
 	t.Run("no-tx-pool", func(t *testing.T) { testBuildPayload(t, true, false, nil, params.TestChainConfig) })
 	// no-tx-pool case with interrupt not interesting because no-tx-pool doesn't run

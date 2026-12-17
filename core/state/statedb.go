@@ -419,6 +419,11 @@ func (s *StateDB) GetStateAndCommittedState(addr common.Address, hash common.Has
 	return common.Hash{}, common.Hash{}
 }
 
+// OriginalRoot returns the state root before the pending changes.
+func (s *StateDB) OriginalRoot() common.Hash {
+	return s.originalRoot
+}
+
 // Database retrieves the low level database supporting the lower level trie ops.
 func (s *StateDB) Database() Database {
 	return s.db

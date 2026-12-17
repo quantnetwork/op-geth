@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"reflect"
 	"runtime"
 	"slices"
 	"sort"
@@ -1828,7 +1829,7 @@ func (bc *BlockChain) InsertChain(chain types.Blocks) (int, error) {
 	}
 	defer bc.chainmu.Unlock()
 
-	_, n, err := bc.insertChain(context.Background(), chain, true, false) // No witness collection for mass inserts (would get super large)
+	_, n, err := bc.insertChain(context.Background(), chain, true, false, nil) // No witness collection for mass inserts (would get super large)
 	return n, err
 }
 
@@ -1840,7 +1841,7 @@ func (bc *BlockChain) InsertChain(chain types.Blocks) (int, error) {
 // racey behaviour. If a sidechain import is in progress, and the historic state
 // is imported, but then new canon-head is added before the actual sidechain
 // completes, then the historic state could be pruned again
-func (bc *BlockChain) insertChain(ctx context.Context, chain types.Blocks, setHead bool, makeWitness bool) (*stateless.Witness, int, error) {
+func (bc *BlockChain) insertChain(ctx context.Context, chain types.Blocks, setHead bool, makeWitness bool, built *BuiltState) (*stateless.Witness, int, error) {
 	// If the chain is terminating, don't even bother starting up.
 	if bc.insertStopped() {
 		return nil, 0, nil
@@ -1998,9 +1999,15 @@ func (bc *BlockChain) insertChain(ctx context.Context, chain types.Blocks, setHe
 		}
 		// The traced section of block import.
 		start := time.Now()
-		res, err := bc.ProcessBlock(ctx, parent.Root, block, setHead, makeWitness && len(chain) == 1)
-		if err != nil {
-			return nil, it.index, err
+		var res *blockProcessingResult
+		if built != nil && !setHead && !makeWitness && len(chain) == 1 {
+			res = bc.tryBuiltState(parent.Root, block, built)
+		}
+		if res == nil {
+			res, err = bc.ProcessBlock(ctx, parent.Root, block, setHead, makeWitness && len(chain) == 1)
+			if err != nil {
+				return nil, it.index, err
+			}
 		}
 		res.stats.reportMetrics()
 
@@ -2079,6 +2086,70 @@ func (bpr *blockProcessingResult) Witness() *stateless.Witness {
 
 func (bpr *blockProcessingResult) Stats() *ExecuteStats {
 	return bpr.stats
+}
+
+// BuiltState is the single-use execution result of a locally assembled payload.
+type BuiltState struct {
+	Hash     common.Hash
+	State    *state.StateDB
+	Receipts types.Receipts
+	Requests [][]byte
+}
+
+// tryBuiltState runs after header, body and ancestry checks under chainmu.
+// A stale or inconsistent result is a cache miss, not a bad block.
+func (bc *BlockChain) tryBuiltState(parentRoot common.Hash, block *types.Block, built *BuiltState) *blockProcessingResult {
+	// The miner uses a default VM. Replay for tracing, self-validation or
+	// any other custom VM settings, and never commit a historical database.
+	if bc.logger != nil || !reflect.ValueOf(bc.cfg.VmConfig).IsZero() ||
+		built.Hash != block.Hash() || built.State == nil || built.State.Database() != bc.statedb ||
+		built.State.OriginalRoot() != parentRoot || len(built.Receipts) != len(block.Transactions()) {
+		return nil
+	}
+	// The miner does not apply the DAO transition; replay that block.
+	if config := bc.chainConfig; config.DAOForkSupport && config.DAOForkBlock != nil && config.DAOForkBlock.Cmp(block.Number()) == 0 {
+		return nil
+	}
+	config, number, blockTime := bc.chainConfig, block.Number(), block.Time()
+	// The miner stores the parent hash for Prague only, the processor for
+	// Prague or Verkle; replay every Verkle block before Prague.
+	if config.IsVerkle(number, blockTime) && !config.IsPrague(number, blockTime) {
+		return nil
+	}
+	// At Canyon activation the miner installs the deployer after the system
+	// calls, the processor before them; replay that block when they run.
+	if config.IsOptimism() && config.CanyonTime != nil && *config.CanyonTime == blockTime &&
+		(block.BeaconRoot() != nil || config.IsPrague(number, blockTime)) {
+		return nil
+	}
+	start := time.Now()
+	res := &ProcessResult{Receipts: built.Receipts, Requests: built.Requests}
+	for i, receipt := range res.Receipts {
+		if receipt == nil || receipt.TxHash != block.Transactions()[i].Hash() ||
+			receipt.GasUsed > block.GasLimit()-res.GasUsed {
+			return nil
+		}
+		res.GasUsed += receipt.GasUsed
+		if receipt.CumulativeGasUsed != res.GasUsed {
+			return nil
+		}
+	}
+	if err := bc.validator.ValidateState(block, built.State, res, false); err != nil {
+		log.Warn("Local payload validation failed, re-executing", "hash", block.Hash(), "err", err)
+		return nil
+	}
+	if built.State.Error() != nil {
+		return nil
+	}
+	// Exclude the miner's execution and hashing times from import metrics.
+	stats := &ExecuteStats{Validation: time.Since(start)}
+	result, err := bc.writeProcessedBlock(block, built.State, res, false, start, stats, nil, nil)
+	if err != nil {
+		log.Warn("Local payload commit failed, re-executing", "hash", block.Hash(), "err", err)
+		return nil
+	}
+	log.Info("Reused built payload state", "number", block.Number(), "hash", block.Hash())
+	return result
 }
 
 // ProcessBlock executes and validates the given block. If there was no error
@@ -2223,9 +2294,8 @@ func (bc *BlockChain) ProcessBlock(ctx context.Context, parentRoot common.Hash, 
 	}
 
 	var (
-		xvtime   = time.Since(xvstart)
-		proctime = time.Since(startTime) // processing + validation + cross validation
-		stats    = &ExecuteStats{}
+		xvtime = time.Since(xvstart)
+		stats  = &ExecuteStats{}
 	)
 	// Update the metrics touched during block processing and validation
 	stats.AccountReads = statedb.AccountReads     // Account reads are complete(in processing)
@@ -2251,10 +2321,16 @@ func (bc *BlockChain) ProcessBlock(ctx context.Context, parentRoot common.Hash, 
 	stats.Validation = vtime - (statedb.AccountHashes + statedb.AccountUpdates + statedb.StorageUpdates) // The time spent on block validation
 	stats.CrossValidation = xvtime                                                                       // The time spent on stateless cross validation
 
+	return bc.writeProcessedBlock(block, statedb, res, setHead, startTime, stats, witness, witnessStats)
+}
+
+func (bc *BlockChain) writeProcessedBlock(block *types.Block, statedb *state.StateDB, res *ProcessResult, setHead bool, startTime time.Time, stats *ExecuteStats, witness *stateless.Witness, witnessStats *stateless.WitnessStats) (*blockProcessingResult, error) {
 	// Write the block to the chain and get the status.
 	var (
-		wstart = time.Now()
-		status WriteStatus
+		err      error
+		proctime = time.Since(startTime)
+		wstart   = time.Now()
+		status   WriteStatus
 	)
 	if !setHead {
 		// Don't set the head, only insert the block
@@ -2378,7 +2454,7 @@ func (bc *BlockChain) insertSideChain(ctx context.Context, block *types.Block, i
 		// memory here.
 		if len(blocks) >= 2048 || memory > 64*1024*1024 {
 			log.Info("Importing heavy sidechain segment", "blocks", len(blocks), "start", blocks[0].NumberU64(), "end", block.NumberU64())
-			if _, _, err := bc.insertChain(ctx, blocks, true, false); err != nil {
+			if _, _, err := bc.insertChain(ctx, blocks, true, false, nil); err != nil {
 				return nil, 0, err
 			}
 			blocks, memory = blocks[:0], 0
@@ -2392,7 +2468,7 @@ func (bc *BlockChain) insertSideChain(ctx context.Context, block *types.Block, i
 	}
 	if len(blocks) > 0 {
 		log.Info("Importing sidechain segment", "start", blocks[0].NumberU64(), "end", blocks[len(blocks)-1].NumberU64())
-		return bc.insertChain(ctx, blocks, true, makeWitness)
+		return bc.insertChain(ctx, blocks, true, makeWitness, nil)
 	}
 	return nil, 0, nil
 }
@@ -2441,7 +2517,7 @@ func (bc *BlockChain) recoverAncestors(ctx context.Context, block *types.Block, 
 		} else {
 			b = bc.GetBlock(hashes[i], numbers[i])
 		}
-		if _, _, err := bc.insertChain(ctx, types.Blocks{b}, false, makeWitness && i == 0); err != nil {
+		if _, _, err := bc.insertChain(ctx, types.Blocks{b}, false, makeWitness && i == 0, nil); err != nil {
 			return b.ParentHash(), err
 		}
 	}
@@ -2669,6 +2745,12 @@ func (bc *BlockChain) reorg(oldHead *types.Header, newHead *types.Header) error 
 // updating. It relies on the additional SetCanonical call to finalize the entire
 // procedure.
 func (bc *BlockChain) InsertBlockWithoutSetHead(ctx context.Context, block *types.Block, makeWitness bool) (witness *stateless.Witness, err error) {
+	return bc.InsertBlockWithBuiltState(ctx, block, makeWitness, nil)
+}
+
+// InsertBlockWithBuiltState is InsertBlockWithoutSetHead with an optional
+// execution result from the local miner. It takes ownership of built.
+func (bc *BlockChain) InsertBlockWithBuiltState(ctx context.Context, block *types.Block, makeWitness bool, built *BuiltState) (witness *stateless.Witness, err error) {
 	_, _, spanEnd := telemetry.StartSpan(ctx, "core.blockchain.InsertBlockWithoutSetHead")
 	defer spanEnd(&err)
 	if !bc.chainmu.TryLock() {
@@ -2676,7 +2758,7 @@ func (bc *BlockChain) InsertBlockWithoutSetHead(ctx context.Context, block *type
 	}
 	defer bc.chainmu.Unlock()
 
-	witness, _, err = bc.insertChain(ctx, types.Blocks{block}, false, makeWitness)
+	witness, _, err = bc.insertChain(ctx, types.Blocks{block}, false, makeWitness, built)
 	return
 }
 
