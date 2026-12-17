@@ -13,8 +13,10 @@ import (
 	"github.com/ethereum/go-ethereum/core/state"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/core/vm"
+	"github.com/ethereum/go-ethereum/core/vm/program"
 	"github.com/ethereum/go-ethereum/eth/ethconfig"
 	"github.com/ethereum/go-ethereum/miner"
+	"github.com/ethereum/go-ethereum/params"
 	"github.com/stretchr/testify/require"
 )
 
@@ -35,6 +37,11 @@ func startReuseNode(t *testing.T, reuse bool) (*ConsensusAPI, *countingProcessor
 	genesis := equalTimestampGenesis(true)
 	// Store calldata[0:32] in slot zero and emit a log.
 	genesis.Alloc[storageContract] = types.Account{Code: common.FromHex("60003560005560006000a000"), Balance: new(big.Int)}
+	return startReuseNodeWithGenesis(t, reuse, genesis)
+}
+
+func startReuseNodeWithGenesis(t *testing.T, reuse bool, genesis *core.Genesis) (*ConsensusAPI, *countingProcessor) {
+	t.Helper()
 	cfg := &ethconfig.Config{Genesis: genesis, SyncMode: ethconfig.FullSync, TrieTimeout: time.Minute, TrieDirtyCache: 256, TrieCleanCache: 256, Miner: miner.DefaultConfig}
 	cfg.Miner.ReuseBuiltState = reuse
 	n, service := startEthServiceWithConfigFn(t, nil, cfg)
@@ -158,6 +165,41 @@ func TestReuseBuiltStateDAOBlock(t *testing.T) {
 	insertDeposit(t, api, next)
 	require.Equal(t, 1, processor.calls)
 	chooseDeposit(t, api, next, 2)
+}
+
+func TestReuseBuiltStateVerkleWithoutPrague(t *testing.T) {
+	genesis := equalTimestampGenesis(true)
+	child := genesis.Timestamp + 1
+	genesis.Config.VerkleTime = &child
+	genesis.Alloc[params.HistoryStorageAddress] = types.Account{Nonce: 1, Balance: new(big.Int), Code: params.HistoryStorageCode}
+	requireReplayRootMismatch(t, genesis)
+}
+
+func TestReuseBuiltStateCanyonBeaconRoot(t *testing.T) {
+	genesis := equalTimestampGenesis(true)
+	child := genesis.Timestamp + 1
+	cfg := genesis.Config
+	cfg.CanyonTime, cfg.ShanghaiTime = &child, &child
+	cfg.EcotoneTime, cfg.CancunTime = &child, &child
+	cfg.FjordTime, cfg.GraniteTime, cfg.HoloceneTime = &child, &child, &child
+	genesis.ExtraData = nil
+	// Record the Canyon deployer's code size, which is nonzero only on replay.
+	deployer := common.HexToAddress("0x13b0D85CcB8bf860b6b79AF3029fCA081AE9beF2")
+	code := program.New().Push(deployer).Op(vm.EXTCODESIZE).Push(0).Op(vm.SSTORE, vm.STOP).Bytes()
+	genesis.Alloc[params.BeaconRootsAddress] = types.Account{Nonce: 1, Balance: new(big.Int), Code: code}
+	requireReplayRootMismatch(t, genesis)
+}
+
+func requireReplayRootMismatch(t *testing.T, genesis *core.Genesis) {
+	t.Helper()
+	api, processor := startReuseNodeWithGenesis(t, true, genesis)
+	data := buildDeposit(t, api, 1, true)
+	status, err := api.NewPayloadV3(t.Context(), *data, []common.Hash{}, &common.Hash{})
+	require.NoError(t, err)
+	require.Equal(t, 1, processor.calls)
+	require.Equal(t, engine.INVALID, status.Status)
+	require.NotNil(t, status.ValidationError)
+	require.Contains(t, *status.ValidationError, "invalid merkle root")
 }
 
 func TestReuseBuiltStateFallback(t *testing.T) {

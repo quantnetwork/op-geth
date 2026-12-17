@@ -2110,6 +2110,18 @@ func (bc *BlockChain) tryBuiltState(parentRoot common.Hash, block *types.Block, 
 	if config := bc.chainConfig; config.DAOForkSupport && config.DAOForkBlock != nil && config.DAOForkBlock.Cmp(block.Number()) == 0 {
 		return nil
 	}
+	config, number, blockTime := bc.chainConfig, block.Number(), block.Time()
+	// The miner stores the parent hash for Prague only, the processor for
+	// Prague or Verkle; replay every Verkle block before Prague.
+	if config.IsVerkle(number, blockTime) && !config.IsPrague(number, blockTime) {
+		return nil
+	}
+	// At Canyon activation the miner installs the deployer after the system
+	// calls, the processor before them; replay that block when they run.
+	if config.IsOptimism() && config.CanyonTime != nil && *config.CanyonTime == blockTime &&
+		(block.BeaconRoot() != nil || config.IsPrague(number, blockTime)) {
+		return nil
+	}
 	start := time.Now()
 	res := &ProcessResult{Receipts: built.Receipts, Requests: built.Requests}
 	for i, receipt := range res.Receipts {
