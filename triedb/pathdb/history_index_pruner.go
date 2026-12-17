@@ -28,12 +28,13 @@ import (
 	"github.com/ethereum/go-ethereum/log"
 )
 
-const (
-	// indexPruningThreshold defines the number of pruned histories that must
-	// accumulate before triggering index pruning. This helps avoid scheduling
-	// index pruning too frequently.
-	indexPruningThreshold = 90000
+// indexPruningThreshold defines the number of pruned histories that must
+// accumulate before triggering index pruning. This helps avoid scheduling
+// index pruning too frequently. It is a variable only so that tests can
+// lower it.
+var indexPruningThreshold uint64 = 90000
 
+const (
 	// iteratorReopenInterval is how long the iterator is kept open before
 	// being released and re-opened. Long-lived iterators hold a read snapshot
 	// that blocks LSM compaction; periodically re-opening avoids stalling the

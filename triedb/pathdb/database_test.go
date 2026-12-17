@@ -140,11 +140,12 @@ type tester struct {
 
 // testerConfig holds configuration parameters for running a test scenario.
 type testerConfig struct {
-	stateHistory uint64 // Number of historical states to retain
-	layers       int    // Number of state transitions to generate for
-	enableIndex  bool   // Enable state history indexing or not
-	journalDir   string // Directory path for persisting journal files
-	isVerkle     bool   // Enables Verkle trie mode if true
+	stateHistory    uint64 // Number of historical states to retain
+	trienodeHistory int64  // Number of trienode histories to retain, 0: full chain
+	layers          int    // Number of state transitions to generate for
+	enableIndex     bool   // Enable state history indexing or not
+	journalDir      string // Directory path for persisting journal files
+	isVerkle        bool   // Enables Verkle trie mode if true
 
 	writeBuffer *int // Optional, the size of memory allocated for write buffer
 	trieCache   *int // Optional, the size of memory allocated for trie cache
@@ -177,6 +178,7 @@ func newTester(t *testing.T, config *testerConfig) *tester {
 		disk, _ = rawdb.Open(rawdb.NewMemoryDatabase(), rawdb.OpenOptions{Ancient: t.TempDir()})
 		db      = New(disk, &Config{
 			StateHistory:        config.stateHistory,
+			TrienodeHistory:     config.trienodeHistory,
 			EnableStateIndexing: config.enableIndex,
 			TrieCleanSize:       config.trieCacheSize(),
 			StateCleanSize:      config.stateCacheSize(),
