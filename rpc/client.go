@@ -39,6 +39,7 @@ var (
 	ErrSubscriptionQueueOverflow = errors.New("subscription queue overflow")
 	errClientReconnected         = errors.New("client reconnected")
 	errDead                      = errors.New("connection lost")
+	errRequestsDropped           = errors.New("connection dropped its requests")
 )
 
 // Timeouts
@@ -150,8 +151,9 @@ type requestOp struct {
 func (op *requestOp) wait(ctx context.Context, c *Client) ([]*jsonrpcMessage, error) {
 	select {
 	case <-ctx.Done():
-		// Send the timeout to dispatch so it can remove the request IDs.
-		if !c.isHTTP {
+		// Send the timeout to dispatch so it can remove the request IDs, unless
+		// connection teardown, which may be waiting for this caller, removed them.
+		if !c.isHTTP && context.Cause(ctx) != errRequestsDropped {
 			select {
 			case c.reqTimeout <- op:
 			case <-c.closing:

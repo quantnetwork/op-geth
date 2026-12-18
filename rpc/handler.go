@@ -59,7 +59,7 @@ type handler struct {
 	clientSubs           map[string]*ClientSubscription // active client subscriptions
 	clientSubsMu         sync.Mutex                     // guards clientSubs, also used by their forwarding loops
 	clientSubsCtx        context.Context                // canceled when clientSubs are dropped
-	cancelClientSubs     context.CancelFunc             // cancel function for clientSubsCtx
+	cancelClientSubs     context.CancelCauseFunc        // cancel function for clientSubsCtx
 	callWG               sync.WaitGroup                 // pending call goroutines
 	rootCtx              context.Context                // canceled by close()
 	cancelRoot           func()                         // cancel function for rootCtx
@@ -100,7 +100,7 @@ func newHandler(connCtx context.Context, conn jsonWriter, idgen func() ID, reg *
 	if conn.remoteAddr() != "" {
 		h.log = h.log.New("conn", conn.remoteAddr())
 	}
-	h.clientSubsCtx, h.cancelClientSubs = context.WithCancel(context.Background())
+	h.clientSubsCtx, h.cancelClientSubs = context.WithCancelCause(context.Background())
 	h.unsubscribeCb = newCallback(reflect.Value{}, reflect.ValueOf(h.unsubscribe))
 	return h
 }
@@ -364,7 +364,7 @@ func (h *handler) cancelAllRequests(err error, inflightReq *requestOp) {
 		delete(h.clientSubs, id)
 		subs = append(subs, sub)
 	}
-	h.cancelClientSubs()
+	h.cancelClientSubs(errRequestsDropped)
 	h.clientSubsMu.Unlock()
 	for _, sub := range subs {
 		sub.close(err)

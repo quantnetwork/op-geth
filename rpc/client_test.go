@@ -851,6 +851,91 @@ func (s *stopCallback) Stop() {
 	close(s.done)
 }
 
+// This checks that connection teardown does not deadlock with a callback whose
+// unsubscribe call was written just before the connection was lost, whether or
+// not the server replied to it.
+func TestClientSubscriptionCallbackUnsubscribeSent(t *testing.T) {
+	for _, reply := range []bool{true, false} {
+		t.Run(fmt.Sprintf("reply=%t", reply), func(t *testing.T) {
+			// With a reply, the outcome depends on scheduling, so repeat.
+			for i := 0; i < 32; i++ {
+				testClientSubscriptionCallbackUnsubscribeSent(t, reply)
+			}
+		})
+	}
+}
+
+func testClientSubscriptionCallbackUnsubscribeSent(t *testing.T, reply bool) {
+	conn, peerConn := net.Pipe()
+	codec := &gatedUnsubscribeCodec{ServerCodec: NewCodec(conn), gate: make(chan struct{})}
+	client := initClient(codec, new(serviceRegistry), new(clientConfig))
+	defer client.Close()
+	cb := &stopCallback{done: make(chan struct{})}
+	if err := client.RegisterName("cb", cb); err != nil {
+		t.Fatal(err)
+	}
+
+	// The server confirms two subscriptions, calls the callback, and closes the
+	// connection after receiving its unsubscribe call.
+	go func() {
+		peer := NewCodec(peerConn)
+		defer peer.close()
+		for _, id := range []string{"0x1", "0x2"} {
+			msgs, _, err := peer.readBatch()
+			if err != nil {
+				return
+			}
+			peer.writeJSON(context.Background(), msgs[0].response(id), false)
+		}
+		peer.writeJSON(context.Background(), &jsonrpcMessage{Version: vsn, ID: json.RawMessage("7"), Method: "cb_stop"}, false)
+		msgs, _, err := peer.readBatch()
+		if err == nil && reply && msgs[0].isUnsubscribe() {
+			peer.writeJSON(context.Background(), msgs[0].response(true), false)
+		}
+	}()
+	var err error
+	if cb.sub, err = client.Subscribe(context.Background(), "nftest", make(chan int), "sub"); err != nil {
+		t.Fatal(err)
+	}
+	other, err := client.Subscribe(context.Background(), "nftest", make(chan int), "sub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Unsubscribe()
+
+	// Release the unsubscribe call's sender once teardown has started.
+	select {
+	case <-other.Err():
+	case <-time.After(5 * time.Second):
+		t.Fatal("connection not torn down")
+	}
+	close(codec.gate)
+	select {
+	case <-cb.done:
+	case <-time.After(5 * time.Second):
+		select {
+		case <-client.reqTimeout: // unblocks the callback for cleanup
+		case <-time.After(time.Second):
+		}
+		t.Fatal("callback blocked after connection teardown")
+	}
+}
+
+// gatedUnsubscribeCodec holds the sender of an unsubscribe call after writing it,
+// until gate is closed.
+type gatedUnsubscribeCodec struct {
+	ServerCodec
+	gate chan struct{}
+}
+
+func (c *gatedUnsubscribeCodec) writeJSON(ctx context.Context, v interface{}, isErrorResponse bool) error {
+	err := c.ServerCodec.writeJSON(ctx, v, isErrorResponse)
+	if msg, ok := v.(*jsonrpcMessage); ok && err == nil && msg.isUnsubscribe() {
+		<-c.gate
+	}
+	return err
+}
+
 // nopWriter discards all messages.
 type nopWriter struct{}
 
