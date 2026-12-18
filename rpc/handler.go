@@ -57,6 +57,7 @@ type handler struct {
 	idgen                func() ID                      // subscription ID generator
 	respWait             map[string]*requestOp          // active client requests
 	clientSubs           map[string]*ClientSubscription // active client subscriptions
+	clientSubsDone       chan struct{}                  // closed when clientSubs are dropped
 	callWG               sync.WaitGroup                 // pending call goroutines
 	rootCtx              context.Context                // canceled by close()
 	cancelRoot           func()                         // cancel function for rootCtx
@@ -86,6 +87,7 @@ func newHandler(connCtx context.Context, conn jsonWriter, idgen func() ID, reg *
 		conn:                 conn,
 		respWait:             make(map[string]*requestOp),
 		clientSubs:           make(map[string]*ClientSubscription),
+		clientSubsDone:       make(chan struct{}),
 		rootCtx:              rootCtx,
 		cancelRoot:           cancelRoot,
 		allowSubscribe:       true,
@@ -358,6 +360,7 @@ func (h *handler) cancelAllRequests(err error, inflightReq *requestOp) {
 		delete(h.clientSubs, id)
 		sub.close(err)
 	}
+	close(h.clientSubsDone)
 }
 
 func (h *handler) addSubscriptions(nn []*Notifier) {
@@ -415,6 +418,7 @@ func (h *handler) handleResponses(batch []*jsonrpcMessage, handleCall func(*json
 			} else {
 				op.err = json.Unmarshal(msg.Result, &op.sub.subid)
 				if op.err == nil {
+					op.sub.connDone = h.clientSubsDone
 					go op.sub.run()
 					h.clientSubs[op.sub.subid] = op.sub
 				}

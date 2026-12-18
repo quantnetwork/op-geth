@@ -216,6 +216,9 @@ type ClientSubscription struct {
 	namespace string
 	subid     string
 
+	// connDone is closed when the handler of the subscription's connection drops it.
+	connDone <-chan struct{}
+
 	// The in channel receives notification values from client dispatcher.
 	in chan json.RawMessage
 
@@ -304,14 +307,17 @@ func (sub *ClientSubscription) run() {
 	// blocked in sub.deliver() or sub.close(). Closing forwardDone unblocks them.
 	close(sub.forwardDone)
 
-	// On connection teardown the dispatcher already removed the subscription.
-	// For local exits, let it remove the subscription before contacting the server.
+	// For local exits, let the dispatcher remove the subscription before contacting
+	// the server. On connection teardown the handler already removed it and the
+	// server ends it with the connection. Teardown also waits for callbacks, which
+	// may be blocked in Unsubscribe, so the dispatcher cannot be waited for then.
 	if unsubscribe {
 		select {
 		case sub.client.subDone <- sub:
+			sub.requestUnsubscribe()
+		case <-sub.connDone:
 		case <-sub.client.closing:
 		}
-		sub.requestUnsubscribe()
 	}
 
 	// Send the error.

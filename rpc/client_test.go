@@ -786,6 +786,78 @@ func TestClientSubscriptionReusedID(t *testing.T) {
 	}
 }
 
+// stopCallback is a client-side service whose method unsubscribes a subscription.
+type stopCallback struct {
+	sub  *ClientSubscription
+	done chan struct{}
+}
+
+func (s *stopCallback) Stop() {
+	s.sub.Unsubscribe()
+	close(s.done)
+}
+
+// nopWriter discards all messages.
+type nopWriter struct{}
+
+func (nopWriter) writeJSON(context.Context, interface{}, bool) error { return nil }
+func (nopWriter) closed() <-chan interface{}                         { return nil }
+func (nopWriter) remoteAddr() string                                 { return "" }
+
+// A callback that unsubscribes must not block the teardown of its connection when
+// the connection fails before the dispatcher takes the subscription back.
+func TestClientSubscriptionCallbackUnsubscribeTeardown(t *testing.T) {
+	// The test goroutine acts as the dispatcher and never takes the subscription
+	// back, so the connection teardown always comes first.
+	client := &Client{subDone: make(chan *ClientSubscription), closing: make(chan struct{})}
+	defer close(client.closing) // releases a stuck forwarding loop on failure
+	reg := new(serviceRegistry)
+	cb := &stopCallback{done: make(chan struct{})}
+	if err := reg.registerName("cb", cb); err != nil {
+		t.Fatal(err)
+	}
+	h := newHandler(context.Background(), nopWriter{}, randomIDGenerator(), reg, 0, 0)
+
+	// Start the subscription through its subscribe response.
+	cb.sub = newClientSubscription(client, "nftest", reflect.ValueOf(make(chan int)))
+	h.addRequestOp(&requestOp{ids: []json.RawMessage{json.RawMessage("1")}, resp: make(chan []*jsonrpcMessage, 1), sub: cb.sub})
+	h.handleMsg(&jsonrpcMessage{Version: vsn, ID: json.RawMessage("1"), Result: json.RawMessage(`"0x1"`)})
+	if h.clientSubs["0x1"] != cb.sub {
+		t.Fatal("subscription not registered")
+	}
+
+	// The server calls the callback, which unsubscribes.
+	h.handleMsg(&jsonrpcMessage{Version: vsn, ID: json.RawMessage("2"), Method: "cb_stop"})
+	select {
+	case <-cb.sub.forwardDone:
+	case <-time.After(5 * time.Second):
+		t.Fatal("forwarding loop did not stop")
+	}
+
+	// The connection fails.
+	closed := make(chan struct{})
+	go func() {
+		h.close(errors.New("connection lost"), nil)
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("connection teardown blocked by the unsubscribing callback")
+	}
+	select {
+	case <-cb.done:
+	default:
+		t.Fatal("callback still running after teardown")
+	}
+	if _, open := <-cb.sub.Err(); open {
+		t.Fatal("subscription error channel not closed after unsubscribe")
+	}
+	if len(h.clientSubs) != 0 {
+		t.Fatal("handler kept the subscription")
+	}
+}
+
 // This checks that the subscribed channel can be closed after Unsubscribe.
 // It is the reproducer for https://github.com/ethereum/go-ethereum/issues/22322
 func TestClientSubscriptionChannelClose(t *testing.T) {
