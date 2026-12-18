@@ -437,11 +437,10 @@ func (h *handler) handleResponses(batch []*jsonrpcMessage, handleCall func(*json
 			} else {
 				op.err = json.Unmarshal(msg.Result, &op.sub.subid)
 				if op.err == nil {
-					op.sub.conn = h
 					h.clientSubsMu.Lock()
 					h.clientSubs[op.sub.subid] = op.sub
 					h.clientSubsMu.Unlock()
-					go op.sub.run()
+					go op.sub.run(h)
 				}
 			}
 		}

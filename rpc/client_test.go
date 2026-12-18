@@ -751,18 +751,23 @@ func TestClientSubscriptionReleased(t *testing.T) {
 			}
 			sub.Unsubscribe()
 
-			timeout := time.After(3 * time.Second)
-			for {
-				runtime.GC()
-				select {
-				case <-released:
-					return
-				case <-timeout:
-					t.Fatal("client retained finished subscription")
-				case <-time.After(20 * time.Millisecond):
-				}
-			}
+			waitForSubscriptionRelease(t, released)
 		})
+	}
+}
+
+func waitForSubscriptionRelease(t *testing.T, released <-chan struct{}) {
+	t.Helper()
+	timeout := time.After(3 * time.Second)
+	for {
+		runtime.GC()
+		select {
+		case <-released:
+			return
+		case <-timeout:
+			t.Fatal("client retained finished subscription")
+		case <-time.After(20 * time.Millisecond):
+		}
 	}
 }
 
@@ -817,16 +822,19 @@ func TestClientSubscriptionReusedID(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer fresh.Unsubscribe()
 	if fresh.subid != old.subid {
 		t.Fatalf("server did not reuse ID: %q, %q", old.subid, fresh.subid)
 	}
 
-	if old.conn == fresh.conn {
-		t.Fatal("subscriptions share a connection")
-	}
 	// A stale subscription with the same ID must not remove the fresh one.
-	fresh.conn.removeClientSub(old)
+	h := &handler{
+		clientSubs:    map[string]*ClientSubscription{fresh.subid: fresh},
+		clientSubsCtx: context.Background(),
+	}
+	h.removeClientSub(old)
+	if h.clientSubs[fresh.subid] != fresh {
+		t.Fatal("removed the replacement subscription")
+	}
 	if err := client.Call(nil, "later_notify", 7); err != nil {
 		t.Fatal(err)
 	}
@@ -838,6 +846,17 @@ func TestClientSubscriptionReusedID(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("new subscription lost after late retirement of the old one")
 	}
+
+	// Keeping an old handle must not keep later connections' subscriptions alive.
+	defer runtime.KeepAlive(old)
+	released := make(chan struct{})
+	runtime.SetFinalizer(fresh, func(*ClientSubscription) { close(released) })
+	serverConn.close()
+	if err := <-fresh.Err(); err == nil {
+		t.Fatal("expected disconnection error")
+	}
+	fresh.Unsubscribe()
+	waitForSubscriptionRelease(t, released)
 }
 
 // stopCallback is a client-side service whose method unsubscribes a subscription.

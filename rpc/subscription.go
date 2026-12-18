@@ -216,9 +216,6 @@ type ClientSubscription struct {
 	namespace string
 	subid     string
 
-	// conn is the handler of the connection that registered the subscription.
-	conn *handler
-
 	// The in channel receives notification values from client dispatcher.
 	in chan json.RawMessage
 
@@ -298,7 +295,7 @@ func (sub *ClientSubscription) close(err error) {
 
 // run is the forwarding loop of the subscription. It runs in its own goroutine and
 // is launched by the client's handler after the subscription has been created.
-func (sub *ClientSubscription) run() {
+func (sub *ClientSubscription) run(conn *handler) {
 	defer close(sub.unsubDone)
 
 	unsubscribe, err := sub.forward()
@@ -312,8 +309,8 @@ func (sub *ClientSubscription) run() {
 	// connection drops its subscriptions, the server ends them with the connection.
 	// Teardown also waits for callbacks, which may be blocked in Unsubscribe, so it
 	// cancels the unsubscribe call.
-	if unsubscribe && sub.conn.removeClientSub(sub) {
-		sub.requestUnsubscribe(sub.conn.clientSubsCtx)
+	if unsubscribe && conn.removeClientSub(sub) {
+		sub.requestUnsubscribe(conn.clientSubsCtx)
 	}
 
 	// Send the error.
