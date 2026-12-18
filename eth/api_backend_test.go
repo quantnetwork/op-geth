@@ -36,6 +36,10 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/core/vm"
 	"github.com/ethereum/go-ethereum/crypto"
+	"github.com/ethereum/go-ethereum/eth/ethconfig"
+	"github.com/ethereum/go-ethereum/eth/gasprice"
+	"github.com/ethereum/go-ethereum/internal/ethapi"
+	"github.com/ethereum/go-ethereum/miner"
 	"github.com/ethereum/go-ethereum/params"
 	"github.com/holiman/uint256"
 )
@@ -124,6 +128,80 @@ func pricedSetCodeTxWithAuth(nonce uint64, gaslimit uint64, gasFee, tip *uint256
 		AccessList: nil,
 		AuthList:   authList,
 	})
+}
+
+func TestMinerGasPrice(t *testing.T) {
+	if miner.DefaultConfig.GasPrice.Cmp(big.NewInt(1)) != 0 {
+		t.Fatalf("default miner gas price = %v, want 1", miner.DefaultConfig.GasPrice)
+	}
+	for _, price := range []*big.Int{nil, big.NewInt(-1)} {
+		if got := sanitizeMinerGasPrice(price); got.Cmp(big.NewInt(1)) != 0 {
+			t.Errorf("sanitized miner gas price for %v = %v, want 1", price, got)
+		}
+	}
+}
+
+func TestZeroFeeTransactions(t *testing.T) {
+	// Use a pre-Holocene OP chain so the pending block uses the chain's elasticity.
+	config := *params.OptimismTestConfig
+	config.HoloceneTime, config.IsthmusTime, config.PragueTime = nil, nil, nil
+	op := *config.Optimism
+	op.EIP1559Elasticity = 1
+	config.Optimism = &op
+	genesis := *gspec
+	genesis.Config, genesis.BaseFee = &config, new(big.Int)
+	engine := beacon.New(ethash.NewFaker())
+	chain, err := core.NewBlockChain(rawdb.NewMemoryDatabase(), nil, &genesis, nil, engine, vm.Config{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer chain.Stop()
+
+	cfg := ethconfig.Defaults
+	cfg.TxPool.PriceLimit = 0
+	legacy := legacypool.New(cfg.TxPool, chain)
+	pool, err := txpool.New(legacy.PriceLimit(), chain, []txpool.SubPool{legacy}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	txs := []*types.Transaction{
+		makeTx(0, new(big.Int), new(big.Int), key),
+		types.MustSignNewTx(key, signer, &types.DynamicFeeTx{
+			ChainID: config.ChainID, Nonce: 1, To: &common.Address{}, Gas: params.TxGas,
+			GasFeeCap: new(big.Int), GasTipCap: new(big.Int),
+		}),
+	}
+	for i, err := range pool.Add(txs, true) {
+		if err != nil {
+			t.Fatalf("adding transaction %d: %v", i, err)
+		}
+	}
+	pending := pool.Pending(txpool.PendingFilter{MinTip: new(uint256.Int), BaseFee: new(uint256.Int)})[address]
+	if len(pending) != len(txs) || pending[0].Hash != txs[0].Hash() || pending[1].Hash != txs[1].Hash() {
+		t.Fatalf("expected both zero-fee transactions pending, got %v", pending)
+	}
+
+	backend := &Ethereum{blockchain: chain, txPool: pool}
+	cfg.Miner.GasPrice = sanitizeMinerGasPrice(new(big.Int))
+	cfg.Miner.RollupComputePendingBlock = true
+	builder := miner.New(backend, cfg.Miner, engine)
+	defer builder.Close()
+	block, _, _ := builder.Pending()
+	if block == nil || block.BaseFee().Sign() != 0 || len(block.Transactions()) != len(txs) {
+		t.Fatal("expected both transactions in a zero-base-fee pending block")
+	}
+
+	cfg.GPO.MinSuggestedPriorityFee = new(big.Int)
+	b := &EthAPIBackend{eth: backend}
+	b.gpo = gasprice.NewOracle(b, cfg.GPO, cfg.Miner.GasPrice)
+	api := ethapi.NewEthereumAPI(b)
+	if price, err := api.GasPrice(context.Background()); err != nil || price.ToInt().Sign() != 0 {
+		t.Errorf("eth_gasPrice = %v, %v, want 0", price, err)
+	}
+	if tip, err := api.MaxPriorityFeePerGas(context.Background()); err != nil || tip.ToInt().Sign() != 0 {
+		t.Errorf("eth_maxPriorityFeePerGas = %v, %v, want 0", tip, err)
+	}
 }
 
 func TestSendTx(t *testing.T) {

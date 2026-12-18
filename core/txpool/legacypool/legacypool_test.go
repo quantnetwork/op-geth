@@ -41,6 +41,7 @@ import (
 	"github.com/ethereum/go-ethereum/params"
 	"github.com/ethereum/go-ethereum/trie"
 	"github.com/holiman/uint256"
+	"github.com/naoina/toml"
 )
 
 var (
@@ -381,6 +382,26 @@ func testSetNonce(pool *LegacyPool, addr common.Address, nonce uint64) {
 	pool.mu.Lock()
 	pool.currentState.SetNonce(addr, nonce, tracing.NonceChangeUnspecified)
 	pool.mu.Unlock()
+}
+
+func TestPriceLimit(t *testing.T) {
+	if DefaultConfig.PriceLimit != 1 || (&Config{}).sanitize().PriceLimit != 1 {
+		t.Fatal("default and unset price limits must be 1 wei")
+	}
+	cfg := DefaultConfig
+	cfg.PriceLimit = 0
+	if got := cfg.sanitize().PriceLimit; got != 0 {
+		t.Fatalf("explicit zero price limit sanitized to %d", got)
+	}
+	for input, want := range map[string]uint64{"PriceBump = 15": 1, "PriceLimit = 0": 0, "PriceLimit = 5": 5} {
+		var cfg Config
+		if err := toml.Unmarshal([]byte(input), &cfg); err != nil {
+			t.Fatal(err)
+		}
+		if got := cfg.sanitize().PriceLimit; got != want {
+			t.Errorf("%q: price limit = %d, want %d", input, got, want)
+		}
+	}
 }
 
 func TestInvalidTransactions(t *testing.T) {

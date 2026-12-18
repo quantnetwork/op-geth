@@ -117,6 +117,14 @@ type Ethereum struct {
 	nodeCloser func() error
 }
 
+func sanitizeMinerGasPrice(price *big.Int) *big.Int {
+	if price == nil || price.Sign() < 0 {
+		log.Warn("Sanitizing invalid miner gas price", "provided", price, "updated", ethconfig.Defaults.Miner.GasPrice)
+		return new(big.Int).Set(ethconfig.Defaults.Miner.GasPrice)
+	}
+	return price
+}
+
 // New creates a new Ethereum object (including the initialisation of the common Ethereum object),
 // whose lifecycle will be managed by the provided node.
 func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
@@ -127,10 +135,7 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 	if !config.HistoryMode.IsValid() {
 		return nil, fmt.Errorf("invalid history mode %d", config.HistoryMode)
 	}
-	if config.Miner.GasPrice == nil || config.Miner.GasPrice.Sign() <= 0 {
-		log.Warn("Sanitizing invalid miner gas price", "provided", config.Miner.GasPrice, "updated", ethconfig.Defaults.Miner.GasPrice)
-		config.Miner.GasPrice = new(big.Int).Set(ethconfig.Defaults.Miner.GasPrice)
-	}
+	config.Miner.GasPrice = sanitizeMinerGasPrice(config.Miner.GasPrice)
 	if config.NoPruning && config.TrieDirtyCache > 0 {
 		if config.SnapshotCache > 0 {
 			config.TrieCleanCache += config.TrieDirtyCache * 3 / 5
@@ -317,7 +322,7 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 		chainID := uint256.MustFromBig(chainConfig.ChainID)
 		poolFilters = append(poolFilters, txpool.NewInteropFilter(eth, *chainID))
 	}
-	eth.txPool, err = txpool.New(config.TxPool.PriceLimit, eth.blockchain, txPools, poolFilters)
+	eth.txPool, err = txpool.New(legacyPool.PriceLimit(), eth.blockchain, txPools, poolFilters)
 	if err != nil {
 		return nil, err
 	}

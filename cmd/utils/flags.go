@@ -936,7 +936,7 @@ var (
 	}
 	GpoMinSuggestedPriorityFeeFlag = &cli.Int64Flag{
 		Name:     "gpo.minsuggestedpriorityfee",
-		Usage:    "Minimum transaction priority fee to suggest. Used on OP chains when blocks are not full.",
+		Usage:    "Minimum priority fee to suggest on OP chains. Set to 0 to suggest zero whenever the base fee is zero.",
 		Value:    ethconfig.Defaults.GPO.MinSuggestedPriorityFee.Int64(),
 		Category: flags.GasPriceCategory,
 	}
@@ -1646,7 +1646,7 @@ func setTxPool(ctx *cli.Context, cfg *legacypool.Config) {
 		cfg.Rejournal = ctx.Duration(TxPoolRejournalFlag.Name)
 	}
 	if ctx.IsSet(TxPoolPriceLimitFlag.Name) {
-		cfg.PriceLimit = ctx.Uint64(TxPoolPriceLimitFlag.Name)
+		cfg.SetPriceLimit(ctx.Uint64(TxPoolPriceLimitFlag.Name))
 	}
 	if ctx.IsSet(TxPoolPriceBumpFlag.Name) {
 		cfg.PriceBump = ctx.Uint64(TxPoolPriceBumpFlag.Name)

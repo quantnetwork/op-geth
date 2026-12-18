@@ -18,9 +18,44 @@
 package utils
 
 import (
+	"flag"
 	"reflect"
 	"testing"
+
+	"github.com/ethereum/go-ethereum/eth/ethconfig"
+	"github.com/urfave/cli/v2"
 )
+
+func TestFeeFloorFlags(t *testing.T) {
+	for _, tc := range []struct {
+		args  []string
+		pool  uint64
+		miner int64
+		gpo   int64
+	}{
+		{nil, 1, 1, 1_000_000},
+		{[]string{"--txpool.pricelimit", "0", "--miner.gasprice", "0", "--gpo.minsuggestedpriorityfee", "0"}, 0, 0, 0},
+	} {
+		set := flag.NewFlagSet("fees", flag.ContinueOnError)
+		pool, miner, gpo := *TxPoolPriceLimitFlag, *MinerGasPriceFlag, *GpoMinSuggestedPriorityFeeFlag
+		for _, f := range []cli.Flag{&pool, &miner, &gpo} {
+			if err := f.Apply(set); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := set.Parse(tc.args); err != nil {
+			t.Fatal(err)
+		}
+		ctx := cli.NewContext(cli.NewApp(), set, nil)
+		cfg := ethconfig.Defaults
+		setTxPool(ctx, &cfg.TxPool)
+		setMiner(ctx, &cfg.Miner)
+		setGPO(ctx, &cfg.GPO)
+		if cfg.TxPool.PriceLimit != tc.pool || cfg.Miner.GasPrice.Int64() != tc.miner || cfg.GPO.MinSuggestedPriorityFee.Int64() != tc.gpo {
+			t.Errorf("args %v: got pool %d, miner %v, GPO %v", tc.args, cfg.TxPool.PriceLimit, cfg.Miner.GasPrice, cfg.GPO.MinSuggestedPriorityFee)
+		}
+	}
+}
 
 func Test_SplitTagsFlag(t *testing.T) {
 	t.Parallel()
