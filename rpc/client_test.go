@@ -673,6 +673,56 @@ func TestClientSubscriptionUnsubscribeServer(t *testing.T) {
 	}
 }
 
+type unsubscribingRecorder chan *ClientSubscription
+
+func (r unsubscribingRecorder) RecordIncoming(_ context.Context, msg RecordedMsg) RecordDone {
+	if msg.MsgIsNotification() {
+		(<-r).Unsubscribe()
+	}
+	return nil
+}
+
+func (unsubscribingRecorder) RecordOutgoing(context.Context, RecordedMsg) RecordDone {
+	return nil
+}
+
+// Notification recorders run on the dispatcher. Local cleanup must not wait
+// for that same dispatcher before the unsubscribe RPC timeout starts.
+func TestClientSubscriptionRecorderUnsubscribe(t *testing.T) {
+	t.Parallel()
+	server := newTestServer()
+	defer server.Stop()
+	recorder := make(unsubscribingRecorder, 1)
+	client := DialInProc(server, WithRecorder(recorder))
+	defer func() {
+		go client.Close()
+		select {
+		case <-client.didClose:
+		case <-time.After(3 * time.Second):
+			t.Error("client close blocked after recorder unsubscribe")
+		}
+	}()
+
+	sub, err := client.Subscribe(context.Background(), "nftest", make(chan int), "someSubscription", 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorder <- sub
+	select {
+	case err, open := <-sub.Err():
+		if open {
+			t.Fatalf("expected unsubscribe, got %v", err)
+		}
+	case <-time.After(unsubscribeTimeout + 3*time.Second):
+		t.Fatal("recorder blocked in Unsubscribe")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if err := client.CallContext(ctx, nil, "test_null"); err != nil {
+		t.Fatalf("call after recorder unsubscribe: %v", err)
+	}
+}
+
 // A persistent connection must not keep finished subscriptions alive.
 func TestClientSubscriptionReleased(t *testing.T) {
 	server := newTestServer()
@@ -772,7 +822,11 @@ func TestClientSubscriptionReusedID(t *testing.T) {
 		t.Fatalf("server did not reuse ID: %q, %q", old.subid, fresh.subid)
 	}
 
-	client.subDone <- old
+	if old.conn == fresh.conn {
+		t.Fatal("subscriptions share a connection")
+	}
+	// A stale subscription with the same ID must not remove the fresh one.
+	fresh.conn.removeClientSub(old)
 	if err := client.Call(nil, "later_notify", 7); err != nil {
 		t.Fatal(err)
 	}
@@ -805,11 +859,11 @@ func (nopWriter) closed() <-chan interface{}                         { return ni
 func (nopWriter) remoteAddr() string                                 { return "" }
 
 // A callback that unsubscribes must not block the teardown of its connection when
-// the connection fails before the dispatcher takes the subscription back.
+// the connection fails before the dispatcher accepts the unsubscribe call.
 func TestClientSubscriptionCallbackUnsubscribeTeardown(t *testing.T) {
-	// The test goroutine acts as the dispatcher and never takes the subscription
-	// back, so the connection teardown always comes first.
-	client := &Client{subDone: make(chan *ClientSubscription), closing: make(chan struct{})}
+	// The test goroutine acts as the dispatcher and never accepts the unsubscribe
+	// call, so the connection teardown always comes first.
+	client := &Client{closing: make(chan struct{})}
 	defer close(client.closing) // releases a stuck forwarding loop on failure
 	reg := new(serviceRegistry)
 	cb := &stopCallback{done: make(chan struct{})}

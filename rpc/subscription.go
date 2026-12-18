@@ -216,8 +216,8 @@ type ClientSubscription struct {
 	namespace string
 	subid     string
 
-	// connDone is closed when the handler of the subscription's connection drops it.
-	connDone <-chan struct{}
+	// conn is the handler of the connection that registered the subscription.
+	conn *handler
 
 	// The in channel receives notification values from client dispatcher.
 	in chan json.RawMessage
@@ -307,17 +307,13 @@ func (sub *ClientSubscription) run() {
 	// blocked in sub.deliver() or sub.close(). Closing forwardDone unblocks them.
 	close(sub.forwardDone)
 
-	// For local exits, let the dispatcher remove the subscription before contacting
-	// the server. On connection teardown the handler already removed it and the
-	// server ends it with the connection. Teardown also waits for callbacks, which
-	// may be blocked in Unsubscribe, so the dispatcher cannot be waited for then.
-	if unsubscribe {
-		select {
-		case sub.client.subDone <- sub:
-			sub.requestUnsubscribe()
-		case <-sub.connDone:
-		case <-sub.client.closing:
-		}
+	// For local exits, remove the subscription from its connection without the
+	// dispatcher, which may be the caller (e.g. a notification recorder). Once the
+	// connection drops its subscriptions, the server ends them with the connection.
+	// Teardown also waits for callbacks, which may be blocked in Unsubscribe, so it
+	// cancels the unsubscribe call.
+	if unsubscribe && sub.conn.removeClientSub(sub) {
+		sub.requestUnsubscribe(sub.conn.clientSubsCtx)
 	}
 
 	// Send the error.
@@ -387,9 +383,9 @@ func (sub *ClientSubscription) unmarshal(result json.RawMessage) (interface{}, e
 	return val.Elem().Interface(), err
 }
 
-func (sub *ClientSubscription) requestUnsubscribe() error {
+func (sub *ClientSubscription) requestUnsubscribe(connCtx context.Context) error {
 	var result interface{}
-	ctx, cancel := context.WithTimeout(context.Background(), unsubscribeTimeout)
+	ctx, cancel := context.WithTimeout(connCtx, unsubscribeTimeout)
 	defer cancel()
 	err := sub.client.CallContext(ctx, &result, sub.namespace+unsubscribeMethodSuffix, sub.subid)
 	return err
