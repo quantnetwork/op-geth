@@ -105,6 +105,7 @@ type Client struct {
 	reqInit     chan *requestOp  // register response IDs, takes write lock
 	reqSent     chan error       // signals write completion, releases write lock
 	reqTimeout  chan *requestOp  // removes response IDs when call timeout expires
+	subDone     chan *ClientSubscription
 
 	recorder Recorder // optional, may be nil
 }
@@ -261,6 +262,7 @@ func initClient(conn ServerCodec, services *serviceRegistry, cfg *clientConfig) 
 		reqInit:              make(chan *requestOp),
 		reqSent:              make(chan error, 1),
 		reqTimeout:           make(chan *requestOp),
+		subDone:              make(chan *ClientSubscription),
 		recorder:             cfg.recorder,
 	}
 
@@ -718,6 +720,12 @@ func (c *Client) dispatch(codec ServerCodec) {
 
 		case op := <-c.reqTimeout:
 			conn.handler.removeRequestOp(op)
+
+		case sub := <-c.subDone:
+			// The server may have reused the ID on a new connection.
+			if conn.handler.clientSubs[sub.subid] == sub {
+				delete(conn.handler.clientSubs, sub.subid)
+			}
 		}
 	}
 }

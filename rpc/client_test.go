@@ -673,6 +673,119 @@ func TestClientSubscriptionUnsubscribeServer(t *testing.T) {
 	}
 }
 
+// A persistent connection must not keep finished subscriptions alive.
+func TestClientSubscriptionReleased(t *testing.T) {
+	server := newTestServer()
+	defer server.Stop()
+	client := DialInProc(server)
+	defer client.Close()
+
+	for _, test := range []struct {
+		name string
+		ch   interface{}
+	}{
+		{"unsubscribe", make(chan int)},
+		{"decodeError", make(chan string)},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			sub, err := client.Subscribe(context.Background(), "nftest", test.ch, "someSubscription", 1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			released := make(chan struct{})
+			runtime.SetFinalizer(sub, func(*ClientSubscription) { close(released) })
+			if test.name == "decodeError" {
+				if err := <-sub.Err(); err == nil {
+					t.Fatal("expected a decoding error")
+				}
+			}
+			sub.Unsubscribe()
+
+			timeout := time.After(3 * time.Second)
+			for {
+				runtime.GC()
+				select {
+				case <-released:
+					return
+				case <-timeout:
+					t.Fatal("client retained finished subscription")
+				case <-time.After(20 * time.Millisecond):
+				}
+			}
+		})
+	}
+}
+
+// laterNotifyService notifies its latest subscription only when asked.
+type laterNotifyService struct {
+	mu       sync.Mutex
+	notifier *Notifier
+	id       ID
+}
+
+func (s *laterNotifyService) Sub(ctx context.Context) (*Subscription, error) {
+	notifier, _ := NotifierFromContext(ctx)
+	sub := notifier.CreateSubscription()
+	s.mu.Lock()
+	s.notifier, s.id = notifier, sub.ID
+	s.mu.Unlock()
+	return sub, nil
+}
+
+func (s *laterNotifyService) Notify(val int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.notifier.Notify(s.id, val)
+}
+
+// A late retirement from a previous connection must not remove a new
+// subscription to which the server gave the same ID.
+func TestClientSubscriptionReusedID(t *testing.T) {
+	server := NewServer()
+	defer server.Stop()
+	server.RegisterName("later", new(laterNotifyService))
+	server.idgen = func() ID { return "0x1" }
+	var serverConn ServerCodec
+	client, _ := newClient(context.Background(), new(clientConfig), func(context.Context) (ServerCodec, error) {
+		p1, p2 := net.Pipe()
+		serverConn = NewCodec(p1) // only set from the test goroutine's calls
+		go server.ServeCodec(serverConn, 0)
+		return NewCodec(p2), nil
+	})
+	defer client.Close()
+
+	old, err := client.Subscribe(context.Background(), "later", make(chan int), "sub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	serverConn.close()
+	if err := <-old.Err(); err == nil {
+		t.Fatal("expected disconnection error")
+	}
+	ch := make(chan int, 1)
+	fresh, err := client.Subscribe(context.Background(), "later", ch, "sub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fresh.Unsubscribe()
+	if fresh.subid != old.subid {
+		t.Fatalf("server did not reuse ID: %q, %q", old.subid, fresh.subid)
+	}
+
+	client.subDone <- old
+	if err := client.Call(nil, "later_notify", 7); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case v := <-ch:
+		if v != 7 {
+			t.Fatalf("wrong value %d", v)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("new subscription lost after late retirement of the old one")
+	}
+}
+
 // This checks that the subscribed channel can be closed after Unsubscribe.
 // It is the reproducer for https://github.com/ethereum/go-ethereum/issues/22322
 func TestClientSubscriptionChannelClose(t *testing.T) {

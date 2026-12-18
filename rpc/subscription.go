@@ -304,8 +304,13 @@ func (sub *ClientSubscription) run() {
 	// blocked in sub.deliver() or sub.close(). Closing forwardDone unblocks them.
 	close(sub.forwardDone)
 
-	// Call the unsubscribe method on the server.
+	// On connection teardown the dispatcher already removed the subscription.
+	// For local exits, let it remove the subscription before contacting the server.
 	if unsubscribe {
+		select {
+		case sub.client.subDone <- sub:
+		case <-sub.client.closing:
+		}
 		sub.requestUnsubscribe()
 	}
 
