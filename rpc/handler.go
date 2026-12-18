@@ -57,6 +57,9 @@ type handler struct {
 	idgen                func() ID                      // subscription ID generator
 	respWait             map[string]*requestOp          // active client requests
 	clientSubs           map[string]*ClientSubscription // active client subscriptions
+	clientSubsMu         sync.Mutex                     // guards clientSubs, also used by their forwarding loops
+	clientSubsCtx        context.Context                // canceled when clientSubs are dropped
+	cancelClientSubs     context.CancelCauseFunc        // cancel function for clientSubsCtx
 	callWG               sync.WaitGroup                 // pending call goroutines
 	rootCtx              context.Context                // canceled by close()
 	cancelRoot           func()                         // cancel function for rootCtx
@@ -97,6 +100,7 @@ func newHandler(connCtx context.Context, conn jsonWriter, idgen func() ID, reg *
 	if conn.remoteAddr() != "" {
 		h.log = h.log.New("conn", conn.remoteAddr())
 	}
+	h.clientSubsCtx, h.cancelClientSubs = context.WithCancelCause(context.Background())
 	h.unsubscribeCb = newCallback(reflect.Value{}, reflect.ValueOf(h.unsubscribe))
 	return h
 }
@@ -354,10 +358,28 @@ func (h *handler) cancelAllRequests(err error, inflightReq *requestOp) {
 			didClose[op] = true
 		}
 	}
+	h.clientSubsMu.Lock()
+	subs := make([]*ClientSubscription, 0, len(h.clientSubs))
 	for id, sub := range h.clientSubs {
 		delete(h.clientSubs, id)
+		subs = append(subs, sub)
+	}
+	h.cancelClientSubs(errRequestsDropped)
+	h.clientSubsMu.Unlock()
+	for _, sub := range subs {
 		sub.close(err)
 	}
+}
+
+// removeClientSub removes sub, unless the server reused its ID for another
+// subscription. It reports whether the connection still had its subscriptions.
+func (h *handler) removeClientSub(sub *ClientSubscription) bool {
+	h.clientSubsMu.Lock()
+	defer h.clientSubsMu.Unlock()
+	if h.clientSubs[sub.subid] == sub {
+		delete(h.clientSubs, sub.subid)
+	}
+	return h.clientSubsCtx.Err() == nil
 }
 
 func (h *handler) addSubscriptions(nn []*Notifier) {
@@ -415,8 +437,10 @@ func (h *handler) handleResponses(batch []*jsonrpcMessage, handleCall func(*json
 			} else {
 				op.err = json.Unmarshal(msg.Result, &op.sub.subid)
 				if op.err == nil {
-					go op.sub.run()
+					h.clientSubsMu.Lock()
 					h.clientSubs[op.sub.subid] = op.sub
+					h.clientSubsMu.Unlock()
+					go op.sub.run(h)
 				}
 			}
 		}
@@ -464,8 +488,11 @@ func (h *handler) handleSubscriptionResult(msg *jsonrpcMessage) {
 		h.log.Debug("Dropping invalid subscription message")
 		return
 	}
-	if h.clientSubs[result.ID] != nil {
-		h.clientSubs[result.ID].deliver(result.Result)
+	h.clientSubsMu.Lock()
+	sub := h.clientSubs[result.ID]
+	h.clientSubsMu.Unlock()
+	if sub != nil {
+		sub.deliver(result.Result)
 	}
 }
 

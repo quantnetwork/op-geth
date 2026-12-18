@@ -673,6 +673,349 @@ func TestClientSubscriptionUnsubscribeServer(t *testing.T) {
 	}
 }
 
+type unsubscribingRecorder chan *ClientSubscription
+
+func (r unsubscribingRecorder) RecordIncoming(_ context.Context, msg RecordedMsg) RecordDone {
+	if msg.MsgIsNotification() {
+		(<-r).Unsubscribe()
+	}
+	return nil
+}
+
+func (unsubscribingRecorder) RecordOutgoing(context.Context, RecordedMsg) RecordDone {
+	return nil
+}
+
+// Notification recorders run on the dispatcher. Local cleanup must not wait
+// for that same dispatcher before the unsubscribe RPC timeout starts.
+func TestClientSubscriptionRecorderUnsubscribe(t *testing.T) {
+	t.Parallel()
+	server := newTestServer()
+	defer server.Stop()
+	recorder := make(unsubscribingRecorder, 1)
+	client := DialInProc(server, WithRecorder(recorder))
+	defer func() {
+		go client.Close()
+		select {
+		case <-client.didClose:
+		case <-time.After(3 * time.Second):
+			t.Error("client close blocked after recorder unsubscribe")
+		}
+	}()
+
+	sub, err := client.Subscribe(context.Background(), "nftest", make(chan int), "someSubscription", 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorder <- sub
+	select {
+	case err, open := <-sub.Err():
+		if open {
+			t.Fatalf("expected unsubscribe, got %v", err)
+		}
+	case <-time.After(unsubscribeTimeout + 3*time.Second):
+		t.Fatal("recorder blocked in Unsubscribe")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if err := client.CallContext(ctx, nil, "test_null"); err != nil {
+		t.Fatalf("call after recorder unsubscribe: %v", err)
+	}
+}
+
+// A persistent connection must not keep finished subscriptions alive.
+func TestClientSubscriptionReleased(t *testing.T) {
+	server := newTestServer()
+	defer server.Stop()
+	client := DialInProc(server)
+	defer client.Close()
+
+	for _, test := range []struct {
+		name string
+		ch   interface{}
+	}{
+		{"unsubscribe", make(chan int)},
+		{"decodeError", make(chan string)},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			sub, err := client.Subscribe(context.Background(), "nftest", test.ch, "someSubscription", 1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			released := make(chan struct{})
+			runtime.SetFinalizer(sub, func(*ClientSubscription) { close(released) })
+			if test.name == "decodeError" {
+				if err := <-sub.Err(); err == nil {
+					t.Fatal("expected a decoding error")
+				}
+			}
+			sub.Unsubscribe()
+
+			waitForSubscriptionRelease(t, released)
+		})
+	}
+}
+
+func waitForSubscriptionRelease(t *testing.T, released <-chan struct{}) {
+	t.Helper()
+	timeout := time.After(3 * time.Second)
+	for {
+		runtime.GC()
+		select {
+		case <-released:
+			return
+		case <-timeout:
+			t.Fatal("client retained finished subscription")
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+}
+
+// laterNotifyService notifies its latest subscription only when asked.
+type laterNotifyService struct {
+	mu       sync.Mutex
+	notifier *Notifier
+	id       ID
+}
+
+func (s *laterNotifyService) Sub(ctx context.Context) (*Subscription, error) {
+	notifier, _ := NotifierFromContext(ctx)
+	sub := notifier.CreateSubscription()
+	s.mu.Lock()
+	s.notifier, s.id = notifier, sub.ID
+	s.mu.Unlock()
+	return sub, nil
+}
+
+func (s *laterNotifyService) Notify(val int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.notifier.Notify(s.id, val)
+}
+
+// A late retirement from a previous connection must not remove a new
+// subscription to which the server gave the same ID.
+func TestClientSubscriptionReusedID(t *testing.T) {
+	server := NewServer()
+	defer server.Stop()
+	server.RegisterName("later", new(laterNotifyService))
+	server.idgen = func() ID { return "0x1" }
+	var serverConn ServerCodec
+	client, _ := newClient(context.Background(), new(clientConfig), func(context.Context) (ServerCodec, error) {
+		p1, p2 := net.Pipe()
+		serverConn = NewCodec(p1) // only set from the test goroutine's calls
+		go server.ServeCodec(serverConn, 0)
+		return NewCodec(p2), nil
+	})
+	defer client.Close()
+
+	old, err := client.Subscribe(context.Background(), "later", make(chan int), "sub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	serverConn.close()
+	if err := <-old.Err(); err == nil {
+		t.Fatal("expected disconnection error")
+	}
+	ch := make(chan int, 1)
+	fresh, err := client.Subscribe(context.Background(), "later", ch, "sub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fresh.subid != old.subid {
+		t.Fatalf("server did not reuse ID: %q, %q", old.subid, fresh.subid)
+	}
+
+	// A stale subscription with the same ID must not remove the fresh one.
+	h := &handler{
+		clientSubs:    map[string]*ClientSubscription{fresh.subid: fresh},
+		clientSubsCtx: context.Background(),
+	}
+	h.removeClientSub(old)
+	if h.clientSubs[fresh.subid] != fresh {
+		t.Fatal("removed the replacement subscription")
+	}
+	if err := client.Call(nil, "later_notify", 7); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case v := <-ch:
+		if v != 7 {
+			t.Fatalf("wrong value %d", v)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("new subscription lost after late retirement of the old one")
+	}
+
+	// Keeping an old handle must not keep later connections' subscriptions alive.
+	defer runtime.KeepAlive(old)
+	released := make(chan struct{})
+	runtime.SetFinalizer(fresh, func(*ClientSubscription) { close(released) })
+	serverConn.close()
+	if err := <-fresh.Err(); err == nil {
+		t.Fatal("expected disconnection error")
+	}
+	fresh.Unsubscribe()
+	waitForSubscriptionRelease(t, released)
+}
+
+// stopCallback is a client-side service whose method unsubscribes a subscription.
+type stopCallback struct {
+	sub  *ClientSubscription
+	done chan struct{}
+}
+
+func (s *stopCallback) Stop() {
+	s.sub.Unsubscribe()
+	close(s.done)
+}
+
+// This checks that connection teardown does not deadlock with a callback whose
+// unsubscribe call was written just before the connection was lost, whether or
+// not the server replied to it.
+func TestClientSubscriptionCallbackUnsubscribeSent(t *testing.T) {
+	for _, reply := range []bool{true, false} {
+		t.Run(fmt.Sprintf("reply=%t", reply), func(t *testing.T) {
+			// With a reply, the outcome depends on scheduling, so repeat.
+			for i := 0; i < 32; i++ {
+				testClientSubscriptionCallbackUnsubscribeSent(t, reply)
+			}
+		})
+	}
+}
+
+func testClientSubscriptionCallbackUnsubscribeSent(t *testing.T, reply bool) {
+	conn, peerConn := net.Pipe()
+	codec := &gatedUnsubscribeCodec{ServerCodec: NewCodec(conn), gate: make(chan struct{})}
+	client := initClient(codec, new(serviceRegistry), new(clientConfig))
+	defer client.Close()
+	cb := &stopCallback{done: make(chan struct{})}
+	if err := client.RegisterName("cb", cb); err != nil {
+		t.Fatal(err)
+	}
+
+	// The server confirms two subscriptions, calls the callback, and closes the
+	// connection after receiving its unsubscribe call.
+	go func() {
+		peer := NewCodec(peerConn)
+		defer peer.close()
+		for _, id := range []string{"0x1", "0x2"} {
+			msgs, _, err := peer.readBatch()
+			if err != nil {
+				return
+			}
+			peer.writeJSON(context.Background(), msgs[0].response(id), false)
+		}
+		peer.writeJSON(context.Background(), &jsonrpcMessage{Version: vsn, ID: json.RawMessage("7"), Method: "cb_stop"}, false)
+		msgs, _, err := peer.readBatch()
+		if err == nil && reply && msgs[0].isUnsubscribe() {
+			peer.writeJSON(context.Background(), msgs[0].response(true), false)
+		}
+	}()
+	var err error
+	if cb.sub, err = client.Subscribe(context.Background(), "nftest", make(chan int), "sub"); err != nil {
+		t.Fatal(err)
+	}
+	other, err := client.Subscribe(context.Background(), "nftest", make(chan int), "sub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Unsubscribe()
+
+	// Release the unsubscribe call's sender once teardown has started.
+	select {
+	case <-other.Err():
+	case <-time.After(5 * time.Second):
+		t.Fatal("connection not torn down")
+	}
+	close(codec.gate)
+	select {
+	case <-cb.done:
+	case <-time.After(5 * time.Second):
+		select {
+		case <-client.reqTimeout: // unblocks the callback for cleanup
+		case <-time.After(time.Second):
+		}
+		t.Fatal("callback blocked after connection teardown")
+	}
+}
+
+// gatedUnsubscribeCodec holds the sender of an unsubscribe call after writing it,
+// until gate is closed.
+type gatedUnsubscribeCodec struct {
+	ServerCodec
+	gate chan struct{}
+}
+
+func (c *gatedUnsubscribeCodec) writeJSON(ctx context.Context, v interface{}, isErrorResponse bool) error {
+	err := c.ServerCodec.writeJSON(ctx, v, isErrorResponse)
+	if msg, ok := v.(*jsonrpcMessage); ok && err == nil && msg.isUnsubscribe() {
+		<-c.gate
+	}
+	return err
+}
+
+// nopWriter discards all messages.
+type nopWriter struct{}
+
+func (nopWriter) writeJSON(context.Context, interface{}, bool) error { return nil }
+func (nopWriter) closed() <-chan interface{}                         { return nil }
+func (nopWriter) remoteAddr() string                                 { return "" }
+
+// A callback that unsubscribes must not block the teardown of its connection when
+// the connection fails before the dispatcher accepts the unsubscribe call.
+func TestClientSubscriptionCallbackUnsubscribeTeardown(t *testing.T) {
+	// The test goroutine acts as the dispatcher and never accepts the unsubscribe
+	// call, so the connection teardown always comes first.
+	client := &Client{closing: make(chan struct{})}
+	defer close(client.closing) // releases a stuck forwarding loop on failure
+	reg := new(serviceRegistry)
+	cb := &stopCallback{done: make(chan struct{})}
+	if err := reg.registerName("cb", cb); err != nil {
+		t.Fatal(err)
+	}
+	h := newHandler(context.Background(), nopWriter{}, randomIDGenerator(), reg, 0, 0)
+
+	// Start the subscription through its subscribe response.
+	cb.sub = newClientSubscription(client, "nftest", reflect.ValueOf(make(chan int)))
+	h.addRequestOp(&requestOp{ids: []json.RawMessage{json.RawMessage("1")}, resp: make(chan []*jsonrpcMessage, 1), sub: cb.sub})
+	h.handleMsg(&jsonrpcMessage{Version: vsn, ID: json.RawMessage("1"), Result: json.RawMessage(`"0x1"`)})
+	if h.clientSubs["0x1"] != cb.sub {
+		t.Fatal("subscription not registered")
+	}
+
+	// The server calls the callback, which unsubscribes.
+	h.handleMsg(&jsonrpcMessage{Version: vsn, ID: json.RawMessage("2"), Method: "cb_stop"})
+	select {
+	case <-cb.sub.forwardDone:
+	case <-time.After(5 * time.Second):
+		t.Fatal("forwarding loop did not stop")
+	}
+
+	// The connection fails.
+	closed := make(chan struct{})
+	go func() {
+		h.close(errors.New("connection lost"), nil)
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("connection teardown blocked by the unsubscribing callback")
+	}
+	select {
+	case <-cb.done:
+	default:
+		t.Fatal("callback still running after teardown")
+	}
+	if _, open := <-cb.sub.Err(); open {
+		t.Fatal("subscription error channel not closed after unsubscribe")
+	}
+	if len(h.clientSubs) != 0 {
+		t.Fatal("handler kept the subscription")
+	}
+}
+
 // This checks that the subscribed channel can be closed after Unsubscribe.
 // It is the reproducer for https://github.com/ethereum/go-ethereum/issues/22322
 func TestClientSubscriptionChannelClose(t *testing.T) {

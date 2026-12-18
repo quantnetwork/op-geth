@@ -295,7 +295,7 @@ func (sub *ClientSubscription) close(err error) {
 
 // run is the forwarding loop of the subscription. It runs in its own goroutine and
 // is launched by the client's handler after the subscription has been created.
-func (sub *ClientSubscription) run() {
+func (sub *ClientSubscription) run(conn *handler) {
 	defer close(sub.unsubDone)
 
 	unsubscribe, err := sub.forward()
@@ -304,9 +304,13 @@ func (sub *ClientSubscription) run() {
 	// blocked in sub.deliver() or sub.close(). Closing forwardDone unblocks them.
 	close(sub.forwardDone)
 
-	// Call the unsubscribe method on the server.
-	if unsubscribe {
-		sub.requestUnsubscribe()
+	// For local exits, remove the subscription from its connection without the
+	// dispatcher, which may be the caller (e.g. a notification recorder). Once the
+	// connection drops its subscriptions, the server ends them with the connection.
+	// Teardown also waits for callbacks, which may be blocked in Unsubscribe, so it
+	// cancels the unsubscribe call.
+	if unsubscribe && conn.removeClientSub(sub) {
+		sub.requestUnsubscribe(conn.clientSubsCtx)
 	}
 
 	// Send the error.
@@ -376,9 +380,9 @@ func (sub *ClientSubscription) unmarshal(result json.RawMessage) (interface{}, e
 	return val.Elem().Interface(), err
 }
 
-func (sub *ClientSubscription) requestUnsubscribe() error {
+func (sub *ClientSubscription) requestUnsubscribe(connCtx context.Context) error {
 	var result interface{}
-	ctx, cancel := context.WithTimeout(context.Background(), unsubscribeTimeout)
+	ctx, cancel := context.WithTimeout(connCtx, unsubscribeTimeout)
 	defer cancel()
 	err := sub.client.CallContext(ctx, &result, sub.namespace+unsubscribeMethodSuffix, sub.subid)
 	return err
