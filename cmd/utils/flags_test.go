@@ -18,9 +18,67 @@
 package utils
 
 import (
+	"math/big"
+	"os"
 	"reflect"
 	"testing"
+
+	"github.com/ethereum/go-ethereum/eth/ethconfig"
+	"github.com/ethereum/go-ethereum/internal/flags"
+	"github.com/urfave/cli/v2"
 )
+
+func TestFeeFloorFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		env   string
+		args  []string
+		pool  uint64
+		miner int64
+		gpo   int64
+	}{
+		{"defaults", "", nil, 1, 1, 1_000_000},
+		{"miner env", "100", nil, 1, 100, 1_000_000},
+		{"zero miner env", "0", nil, 1, 0, 1_000_000},
+		{"cli overrides env", "100", []string{"--miner.gasprice", "42"}, 1, 42, 1_000_000},
+		{"zero overrides env", "100", []string{"--miner.gasprice", "0"}, 1, 0, 1_000_000},
+		{"pool only", "", []string{"--txpool.pricelimit", "0"}, 0, 1, 1_000_000},
+		{"miner only", "", []string{"--miner.gasprice", "0"}, 1, 0, 1_000_000},
+		{"gpo only", "", []string{"--gpo.minsuggestedpriorityfee", "0"}, 1, 1, 0},
+		{"all zero", "", []string{"--txpool.pricelimit", "0", "--miner.gasprice", "0", "--gpo.minsuggestedpriorityfee", "0"}, 0, 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("GETH_MINER_GASPRICE", tc.env)
+			if tc.env == "" {
+				if err := os.Unsetenv("GETH_MINER_GASPRICE"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			pool, miner, gpo := *TxPoolPriceLimitFlag, *MinerGasPriceFlag, *GpoMinSuggestedPriorityFeeFlag
+			defaultPrice := new(big.Int).Set(miner.Value)
+			miner.Value = defaultPrice
+			app := cli.NewApp()
+			app.Flags = []cli.Flag{&pool, &miner, &gpo}
+			flags.AutoEnvVars([]cli.Flag{&miner}, "GETH")
+			app.Action = func(ctx *cli.Context) error {
+				cfg := ethconfig.Defaults
+				setTxPool(ctx, &cfg.TxPool)
+				setMiner(ctx, &cfg.Miner)
+				setGPO(ctx, &cfg.GPO)
+				if cfg.TxPool.PriceLimit != tc.pool || cfg.Miner.GasPrice.Int64() != tc.miner || cfg.GPO.MinSuggestedPriorityFee.Int64() != tc.gpo {
+					t.Errorf("got pool %d, miner %v, GPO %v, want %d, %d, %d", cfg.TxPool.PriceLimit, cfg.Miner.GasPrice, cfg.GPO.MinSuggestedPriorityFee, tc.pool, tc.miner, tc.gpo)
+				}
+				return nil
+			}
+			if err := app.Run(append([]string{"geth"}, tc.args...)); err != nil {
+				t.Fatal(err)
+			}
+			if defaultPrice.Int64() != 1 {
+				t.Errorf("miner flag mutated shared default to %v", defaultPrice)
+			}
+		})
+	}
+}
 
 func Test_SplitTagsFlag(t *testing.T) {
 	t.Parallel()

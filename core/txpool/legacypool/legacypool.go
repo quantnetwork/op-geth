@@ -158,6 +158,8 @@ type Config struct {
 	Lifetime time.Duration // Maximum amount of time non-executable transaction are queued
 
 	EffectiveGasCeil uint64 // OP-Stack: if non-zero, a gas ceiling to enforce independent of the header's gaslimit value
+
+	priceLimitSet bool // Distinguish an explicit zero from an uninitialized Config.
 }
 
 // DefaultConfig contains the default configurations for the transaction pool.
@@ -165,8 +167,9 @@ var DefaultConfig = Config{
 	Journal:   "transactions.rlp",
 	Rejournal: time.Hour,
 
-	PriceLimit: 1,
-	PriceBump:  10,
+	PriceLimit:    1,
+	priceLimitSet: true,
+	PriceBump:     10,
 
 	AccountSlots: 16,
 	GlobalSlots:  4096 + 1024, // urgent + floating queue capacity with 4:1 ratio
@@ -176,11 +179,35 @@ var DefaultConfig = Config{
 	Lifetime: 3 * time.Hour,
 }
 
+// SetPriceLimit allows an explicit zero even on a zero-value Config.
+func (config *Config) SetPriceLimit(limit uint64) {
+	config.PriceLimit = limit
+	config.priceLimitSet = true
+}
+
+// UnmarshalTOML leaves an omitted PriceLimit untouched. The backend passes the
+// raw value to every subpool, even when the legacy pool sanitizes its own copy.
+func (config *Config) UnmarshalTOML(unmarshal func(interface{}) error) error {
+	type plain Config
+	if err := unmarshal((*plain)(config)); err != nil {
+		return err
+	}
+	if config.PriceLimit == 0 && !config.priceLimitSet {
+		// Decode against a nonzero limit to distinguish explicit zero from omission.
+		probe := plain{PriceLimit: 1}
+		if err := unmarshal(&probe); err != nil {
+			return err
+		}
+		config.priceLimitSet = probe.PriceLimit == 0
+	}
+	return nil
+}
+
 // sanitize checks the provided user configurations and changes anything that's
 // unreasonable or unworkable.
 func (config *Config) sanitize() Config {
 	conf := *config
-	if conf.PriceLimit < 1 {
+	if !conf.priceLimitSet && conf.PriceLimit == 0 {
 		log.Warn("Sanitizing invalid txpool price limit", "provided", conf.PriceLimit, "updated", DefaultConfig.PriceLimit)
 		conf.PriceLimit = DefaultConfig.PriceLimit
 	}
@@ -276,7 +303,7 @@ type txpoolResetRequest struct {
 // New creates a new transaction pool to gather, sort and filter inbound
 // transactions from the network.
 func New(config Config, chain BlockChain) *LegacyPool {
-	// Sanitize the input to ensure no vulnerable gas prices are set
+	// Fill in unset limits before initializing the pool.
 	config = (&config).sanitize()
 
 	// Create the transaction pool with its initial settings
@@ -299,6 +326,11 @@ func New(config Config, chain BlockChain) *LegacyPool {
 	pool.priced = newPricedList(pool.all)
 
 	return pool
+}
+
+// PriceLimit returns the configured initial minimum tip for the transaction pool.
+func (pool *LegacyPool) PriceLimit() uint64 {
+	return pool.config.PriceLimit
 }
 
 // Filter returns whether the given transaction can be consumed by the legacy

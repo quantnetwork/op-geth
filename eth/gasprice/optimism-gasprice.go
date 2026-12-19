@@ -37,6 +37,10 @@ import (
 // priority fee from the previous block.
 func (oracle *Oracle) SuggestOptimismPriorityFee(ctx context.Context, h *types.Header, headHash common.Hash) *big.Int {
 	suggestion := new(big.Int).Set(oracle.minSuggestedPriorityFee)
+	// Keep zero-fee chains at zero even if a full block contained voluntary tips.
+	if suggestion.Sign() == 0 && h.BaseFee != nil && h.BaseFee.Sign() == 0 {
+		return suggestion
+	}
 
 	// find the maximum gas used by any of the transactions in the block to use as the capacity
 	// margin

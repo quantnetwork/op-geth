@@ -158,7 +158,7 @@ func NewOracle(backend OracleBackend, params Config, startPrice *big.Int) *Oracl
 
 	if backend.ChainConfig().IsOptimism() {
 		r.minSuggestedPriorityFee = params.MinSuggestedPriorityFee
-		if r.minSuggestedPriorityFee == nil || r.minSuggestedPriorityFee.Int64() <= 0 {
+		if r.minSuggestedPriorityFee == nil || r.minSuggestedPriorityFee.Sign() < 0 {
 			r.minSuggestedPriorityFee = DefaultMinSuggestedPriorityFee
 			log.Warn("Sanitizing invalid optimism gasprice oracle min priority fee suggestion",
 				"provided", params.MinSuggestedPriorityFee,

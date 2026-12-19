@@ -47,7 +47,7 @@ type opTestBackend struct {
 }
 
 func (b *opTestBackend) HeaderByNumber(ctx context.Context, number rpc.BlockNumber) (*types.Header, error) {
-	panic("not implemented")
+	return b.block.Header(), nil
 }
 
 func (b *opTestBackend) BlockByNumber(ctx context.Context, number rpc.BlockNumber) (*types.Block, error) {
@@ -105,6 +105,34 @@ func newOpTestBackend(t *testing.T, txs []testTxData) *opTestBackend {
 	hasher := trie.NewStackTrie(nil)
 	b := types.NewBlock(&header, &types.Body{Transactions: ts}, nil, hasher, types.DefaultBlockConfig)
 	return &opTestBackend{block: b, receipts: rs}
+}
+
+func TestOptimismPriorityFeeFloor(t *testing.T) {
+	if DefaultMinSuggestedPriorityFee.Cmp(big.NewInt(1_000_000)) != 0 {
+		t.Fatalf("default priority fee = %v, want 1000000", DefaultMinSuggestedPriorityFee)
+	}
+	for _, tc := range []struct {
+		floor   *big.Int
+		baseFee int64
+		gasUsed uint64
+		want    int64
+	}{
+		{nil, 0, params.TxGas, 1_000_000},
+		{big.NewInt(-1), 0, params.TxGas, 1_000_000},
+		{big.NewInt(0), 0, params.TxGas, 0},
+		{big.NewInt(0), 0, blockGasLimit, 0},
+		{big.NewInt(0), 1, blockGasLimit, 110},
+	} {
+		backend := newOpTestBackend(t, []testTxData{{100, tc.gasUsed}})
+		header := backend.block.Header()
+		header.BaseFee = big.NewInt(tc.baseFee)
+		backend.block = backend.block.WithSeal(header)
+		oracle := NewOracle(backend, Config{MinSuggestedPriorityFee: tc.floor}, big.NewInt(1))
+		got, err := oracle.SuggestTipCap(context.Background())
+		if err != nil || got.Cmp(big.NewInt(tc.want)) != 0 {
+			t.Errorf("floor %v, base fee %d, gas used %d: got %v, %v, want %d", tc.floor, tc.baseFee, tc.gasUsed, got, err, tc.want)
+		}
+	}
 }
 
 func TestSuggestOptimismPriorityFee(t *testing.T) {
