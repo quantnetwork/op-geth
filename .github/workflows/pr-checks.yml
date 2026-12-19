@@ -1,0 +1,57 @@
+name: PR checks
+
+'on':
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '**/*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/pr-checks.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-checks:
+    name: pr-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build geth and evm
+        run: go build ./cmd/geth ./cmd/evm
+
+      - name: Check formatting of changed Go files
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          unformatted=$(
+            git diff --no-renames --name-only --diff-filter=AMT -z "$BASE_SHA" HEAD -- '*.go' ':(exclude,glob)**/vendor/**' |
+              xargs -0 -r gofmt -s -l --
+          )
+          if [ -n "$unformatted" ]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./params/... ./core/types/... ./consensus/misc/... ./core/vm/...
+
+      - name: Run short tests
+        run: go test -short -count=1 -timeout=10m ./params/... ./core/types/... ./consensus/misc/...
