@@ -185,11 +185,22 @@ func (config *Config) SetPriceLimit(limit uint64) {
 	config.priceLimitSet = true
 }
 
-// UnmarshalTOML preserves the default when a partial TxPool section omits PriceLimit.
+// UnmarshalTOML leaves an omitted PriceLimit untouched. The backend passes the
+// raw value to every subpool, even when the legacy pool sanitizes its own copy.
 func (config *Config) UnmarshalTOML(unmarshal func(interface{}) error) error {
 	type plain Config
-	config.SetPriceLimit(DefaultConfig.PriceLimit)
-	return unmarshal((*plain)(config))
+	if err := unmarshal((*plain)(config)); err != nil {
+		return err
+	}
+	if config.PriceLimit == 0 && !config.priceLimitSet {
+		// Decode against a nonzero limit to distinguish explicit zero from omission.
+		probe := plain{PriceLimit: 1}
+		if err := unmarshal(&probe); err != nil {
+			return err
+		}
+		config.priceLimitSet = probe.PriceLimit == 0
+	}
+	return nil
 }
 
 // sanitize checks the provided user configurations and changes anything that's

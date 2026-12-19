@@ -322,7 +322,7 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 		chainID := uint256.MustFromBig(chainConfig.ChainID)
 		poolFilters = append(poolFilters, txpool.NewInteropFilter(eth, *chainID))
 	}
-	eth.txPool, err = txpool.New(legacyPool.PriceLimit(), eth.blockchain, txPools, poolFilters)
+	eth.txPool, err = txpool.New(config.TxPool.PriceLimit, eth.blockchain, txPools, poolFilters)
 	if err != nil {
 		return nil, err
 	}

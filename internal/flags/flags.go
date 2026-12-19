@@ -156,10 +156,12 @@ func (f *BigFlag) IsSet() bool     { return f.HasBeenSet }
 func (f *BigFlag) String() string  { return cli.FlagStringer(f) }
 
 func (f *BigFlag) Apply(set *flag.FlagSet) error {
-	// Set default value so that environment wont be able to overwrite it
+	// Parse into fresh storage so an environment override cannot mutate a shared default.
 	if f.Value != nil {
 		f.defaultValue = new(big.Int).Set(f.Value)
 	}
+	f.Value = new(big.Int)
+	f.HasBeenSet = false
 	for _, envVar := range f.EnvVars {
 		envVar = strings.TrimSpace(envVar)
 		if value, found := syscall.Getenv(envVar); found {
@@ -171,7 +173,6 @@ func (f *BigFlag) Apply(set *flag.FlagSet) error {
 		}
 	}
 	eachName(f, func(name string) {
-		f.Value = new(big.Int)
 		set.Var((*bigValue)(f.Value), name, f.Usage)
 	})
 	return nil

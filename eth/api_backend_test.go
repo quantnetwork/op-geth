@@ -21,9 +21,11 @@ import (
 	"crypto/ecdsa"
 	"errors"
 	"math/big"
+	"reflect"
 	"testing"
 	"time"
 
+	"github.com/ethereum/go-ethereum/beacon/engine"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/consensus/beacon"
 	"github.com/ethereum/go-ethereum/consensus/ethash"
@@ -37,11 +39,13 @@ import (
 	"github.com/ethereum/go-ethereum/core/vm"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/eth/ethconfig"
-	"github.com/ethereum/go-ethereum/eth/gasprice"
 	"github.com/ethereum/go-ethereum/internal/ethapi"
 	"github.com/ethereum/go-ethereum/miner"
+	"github.com/ethereum/go-ethereum/node"
+	"github.com/ethereum/go-ethereum/p2p"
 	"github.com/ethereum/go-ethereum/params"
 	"github.com/holiman/uint256"
+	"github.com/naoina/toml"
 )
 
 var (
@@ -141,7 +145,14 @@ func TestMinerGasPrice(t *testing.T) {
 	}
 }
 
-func TestZeroFeeTransactions(t *testing.T) {
+func newFeeBackend(t *testing.T, cfg ethconfig.Config) *Ethereum {
+	t.Helper()
+	stack, err := node.New(&node.Config{P2P: p2p.Config{NoDiscovery: true, NoDial: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { stack.Close() })
+
 	// Use a pre-Holocene OP chain so the pending block uses the chain's elasticity.
 	config := *params.OptimismTestConfig
 	config.HoloceneTime, config.IsthmusTime, config.PragueTime = nil, nil, nil
@@ -150,21 +161,125 @@ func TestZeroFeeTransactions(t *testing.T) {
 	config.Optimism = &op
 	genesis := *gspec
 	genesis.Config, genesis.BaseFee = &config, new(big.Int)
-	engine := beacon.New(ethash.NewFaker())
-	chain, err := core.NewBlockChain(rawdb.NewMemoryDatabase(), nil, &genesis, nil, engine, vm.Config{}, nil)
+	cfg.Genesis = &genesis
+	cfg.TxPool.Journal = ""
+	cfg.Miner.RollupComputePendingBlock = true
+	backend, err := New(stack, &cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer chain.Stop()
+	if err := stack.Start(); err != nil {
+		t.Fatal(err)
+	}
+	return backend
+}
 
-	cfg := ethconfig.Defaults
-	cfg.TxPool.PriceLimit = 0
-	legacy := legacypool.New(cfg.TxPool, chain)
-	pool, err := txpool.New(legacy.PriceLimit(), chain, []txpool.SubPool{legacy}, nil)
-	if err != nil {
-		t.Fatal(err)
+func TestFeeFloorConfig(t *testing.T) {
+	t.Run("omitted txpool", func(t *testing.T) {
+		checkZeroTipAdmission(t, newFeeBackend(t, ethconfig.Config{}), true)
+	})
+
+	zeroPool := legacypool.DefaultConfig
+	zeroPool.SetPriceLimit(0)
+	for _, tc := range []struct {
+		name               string
+		pool               legacypool.Config
+		zeroMiner, zeroGPO bool
+		wantAdmission      bool
+	}{
+		{"defaults", legacypool.DefaultConfig, false, false, false},
+		{"zero value", legacypool.Config{}, false, false, true},
+		{"partial", legacypool.Config{PriceBump: 15}, false, false, true},
+		{"pool only", zeroPool, false, false, true},
+		{"miner only", legacypool.DefaultConfig, true, false, false},
+		{"gpo only", legacypool.DefaultConfig, false, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := ethconfig.Defaults
+			cfg.TxPool = tc.pool
+			if tc.zeroMiner {
+				cfg.Miner.GasPrice = new(big.Int)
+			}
+			if tc.zeroGPO {
+				cfg.GPO.MinSuggestedPriorityFee = new(big.Int)
+			}
+			backend := newFeeBackend(t, cfg)
+			checkZeroTipAdmission(t, backend, tc.wantAdmission)
+			if backend.gasPrice.Cmp(cfg.Miner.GasPrice) != 0 {
+				t.Fatalf("miner gas price = %v, want %v", backend.gasPrice, cfg.Miner.GasPrice)
+			}
+			if block, _, _ := backend.miner.Pending(); block == nil || len(block.Transactions()) != 0 {
+				t.Fatal("expected an empty pending block")
+			}
+			tip, err := backend.APIBackend.SuggestGasTipCap(context.Background())
+			if err != nil || tip.Cmp(cfg.GPO.MinSuggestedPriorityFee) != 0 {
+				t.Errorf("suggested tip = %v, %v, want %v", tip, err, cfg.GPO.MinSuggestedPriorityFee)
+			}
+		})
 	}
-	defer pool.Close()
+}
+
+func checkZeroTipAdmission(t *testing.T, backend *Ethereum, want bool) {
+	t.Helper()
+	tx := makeTx(0, new(big.Int), new(big.Int), key)
+	err := backend.txPool.Add([]*types.Transaction{tx}, true)[0]
+	if want && err != nil {
+		t.Fatalf("zero-tip transaction rejected: %v", err)
+	}
+	if !want && !errors.Is(err, txpool.ErrTxGasPriceTooLow) {
+		t.Fatalf("expected low gas price error, got %v", err)
+	}
+}
+
+func TestTxPoolTOML(t *testing.T) {
+	// Match geth's case-sensitive field names and exercise ethconfig's generated codec.
+	settings := toml.Config{
+		NormFieldName: func(_ reflect.Type, key string) string { return key },
+		FieldToKey:    func(_ reflect.Type, field string) string { return field },
+	}
+	type config struct{ Eth ethconfig.Config }
+	for _, tc := range []struct {
+		input string
+		want  uint64
+	}{
+		{"[Eth]", 1},
+		{"[Eth.TxPool]\nPriceBump = 15", 0},
+		{"[Eth.TxPool]\nPriceLimit = 0", 0},
+		{"[Eth.TxPool]\nPriceLimit = 5", 5},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			cfg := config{Eth: ethconfig.Defaults}
+			if err := settings.Unmarshal([]byte(tc.input), &cfg); err != nil {
+				t.Fatal(err)
+			}
+			if got := cfg.Eth.TxPool.PriceLimit; got != tc.want {
+				t.Fatalf("decoded price limit = %d, want %d", got, tc.want)
+			}
+			data, err := settings.Marshal(&cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			roundTrip := config{Eth: ethconfig.Defaults}
+			if err := settings.Unmarshal(data, &roundTrip); err != nil {
+				t.Fatal(err)
+			}
+			if got := roundTrip.Eth.TxPool.PriceLimit; got != tc.want {
+				t.Fatalf("round-trip price limit = %d, want %d", got, tc.want)
+			}
+			checkZeroTipAdmission(t, newFeeBackend(t, roundTrip.Eth), tc.want == 0)
+		})
+	}
+}
+
+func TestZeroFeeTransactions(t *testing.T) {
+	cfg := ethconfig.Defaults
+	cfg.TxPool.SetPriceLimit(0)
+	cfg.Miner.GasPrice = new(big.Int)
+	cfg.Miner.Recommit = 100 * time.Millisecond
+	cfg.GPO.MinSuggestedPriorityFee = new(big.Int)
+	backend := newFeeBackend(t, cfg)
+	config := backend.blockchain.Config()
+	pool := backend.txPool
 	txs := []*types.Transaction{
 		makeTx(0, new(big.Int), new(big.Int), key),
 		types.MustSignNewTx(key, signer, &types.DynamicFeeTx{
@@ -172,30 +287,45 @@ func TestZeroFeeTransactions(t *testing.T) {
 			GasFeeCap: new(big.Int), GasTipCap: new(big.Int),
 		}),
 	}
-	for i, err := range pool.Add(txs, true) {
+	txAPI := ethapi.NewTransactionAPI(backend.APIBackend, new(ethapi.AddrLocker))
+	for i, tx := range txs {
+		raw, err := tx.MarshalBinary()
 		if err != nil {
-			t.Fatalf("adding transaction %d: %v", i, err)
+			t.Fatal(err)
 		}
+		if hash, err := txAPI.SendRawTransaction(context.Background(), raw); err != nil || hash != tx.Hash() {
+			t.Fatalf("eth_sendRawTransaction %d: got %v, %v, want %v", i, hash, err, tx.Hash())
+		}
+	}
+	if err := pool.Sync(); err != nil {
+		t.Fatal(err)
 	}
 	pending := pool.Pending(txpool.PendingFilter{MinTip: new(uint256.Int), BaseFee: new(uint256.Int)})[address]
 	if len(pending) != len(txs) || pending[0].Hash != txs[0].Hash() || pending[1].Hash != txs[1].Hash() {
 		t.Fatalf("expected both zero-fee transactions pending, got %v", pending)
 	}
 
-	backend := &Ethereum{blockchain: chain, txPool: pool}
-	cfg.Miner.GasPrice = sanitizeMinerGasPrice(new(big.Int))
-	cfg.Miner.RollupComputePendingBlock = true
-	builder := miner.New(backend, cfg.Miner, engine)
-	defer builder.Close()
-	block, _, _ := builder.Pending()
+	block, _, _ := backend.miner.Pending()
 	if block == nil || block.BaseFee().Sign() != 0 || len(block.Transactions()) != len(txs) {
 		t.Fatal("expected both transactions in a zero-base-fee pending block")
 	}
 
-	cfg.GPO.MinSuggestedPriorityFee = new(big.Int)
-	b := &EthAPIBackend{eth: backend}
-	b.gpo = gasprice.NewOracle(b, cfg.GPO, cfg.Miner.GasPrice)
-	api := ethapi.NewEthereumAPI(b)
+	parent := backend.blockchain.CurrentBlock()
+	payload, err := backend.miner.BuildPayload(&miner.BuildPayloadArgs{
+		Parent: parent.Hash(), Timestamp: parent.Time + 2, GasLimit: &parent.GasLimit,
+		Version: engine.PayloadV3, Withdrawals: types.Withdrawals{}, BeaconRoot: new(common.Hash),
+	}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Resolving immediately interrupts transaction selection on OP Stack.
+	payload.WaitFull()
+	envelope := payload.ResolveFull()
+	if envelope == nil || envelope.ExecutionPayload.BaseFeePerGas.Sign() != 0 || len(envelope.ExecutionPayload.Transactions) != len(txs) {
+		t.Fatal("expected both transactions in a zero-base-fee payload")
+	}
+
+	api := ethapi.NewEthereumAPI(backend.APIBackend)
 	if price, err := api.GasPrice(context.Background()); err != nil || price.ToInt().Sign() != 0 {
 		t.Errorf("eth_gasPrice = %v, %v, want 0", price, err)
 	}
